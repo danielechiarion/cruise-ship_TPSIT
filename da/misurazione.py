@@ -1,30 +1,28 @@
-# Simulazione
-# Sensore di temperatura e umidità
-#
-# Script misurazione.py
-# Parametro ingresso da main: N numero di decimali arrotondamento
-#
-# Simulazione sensore temperatura, da 10 a 40 gradi
-# cifre decimali pari a N
-#
-# Simulazione sensore temperatura, da 20 a 90 percentuale di umidità
-# cifre decimali pari a N
+# Simulation
+# Temperature and Humidity Sensor Simulation
 import random
 
 
-def on_temperatura(N, min, max):
+MIN_TEMP = 10
+MAX_TEMP = 40
+
+MIN_UMID = 20
+MAX_UMID = 90
+
+
+def on_temperatura(N):
     """
     Simulazione sensore temperatura, da min a max gradi
     cifre decimali pari a N
     """
-    TEMP = round(random.uniform(min, max), N)
+    TEMP = round(random.uniform(MIN_TEMP, MAX_TEMP), N)
     return TEMP
 
 
-def on_umidita(N, min, max):
+def on_umidita(N):
     """
     Simulazione sensore umidità, da min a max percentuale di umidità
     cifre decimali pari a N
     """
-    UMID = round(random.uniform(min, max), N)
+    UMID = round(random.uniform(MIN_UMID, MAX_UMID), N)
     return UMID
