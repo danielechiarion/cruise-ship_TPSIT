@@ -1,3 +1,0 @@
-# README
-
-Daniel ti amo
