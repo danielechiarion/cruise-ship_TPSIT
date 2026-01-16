@@ -1,50 +1,116 @@
-# Simulazione
-# gateway IOT
-# boh aiuto
-
 from misurazione import on_temperatura, on_umidita
+import json
+import time
+import random
 
-def loadParams(path):
+
+CONFIGURATION_PATH = "./parametri.conf"
+IOTDATA_PATH = "./iotp/iotdata.dbt"
+N_DECIMALI = 2
+
+
+somma_temperatura = 0.0
+somma_umidita = 0.0
+numero_misurazioni = 0
+rilevazione_id = 0
+
+
+def startSetup(path):
     """
-    load the params from path
+    Legge i parametri di configurazione dal file JSON
     """
-    
-    with open(path, "r") as file:
-        params = json.load(file)
+    try:
+        with open(path, "r") as file:
+            params = json.load(file)
+        return params
+    except FileNotFoundError:
+        print("Errore: file di configurazione non trovato")
+        raise
+    except PermissionError:
+        print("Errore: permessi insufficienti sul file di configurazione")
+        raise
+    except json.JSONDecodeError:
+        print("Errore: file di configurazione JSON non valido")
+        raise
 
-    return params
+
+def getTelemetryDevice(N_CABINE, N_PONTI):
+    """
+    Genera un DatoIoT simulato
+    """
+    global somma_temperatura, somma_umidita, numero_misurazioni, rilevazione_id
+
+    temperatura = on_temperatura(N_DECIMALI)
+    umidita = on_umidita(N_DECIMALI)
+
+    cabina = random.randint(1, N_CABINE)
+    ponte = random.randint(1, N_PONTI)
+
+    rilevazione_id += 1
+
+    dato_iot = {
+        "cabina": cabina,
+        "ponte": ponte,
+        "rilevazione": rilevazione_id,
+        "dataeora": time.time(),
+        "temperatura": temperatura,
+        "umidita": umidita
+    }
+
+    somma_temperatura += temperatura
+    somma_umidita += umidita
+    numero_misurazioni += 1
+
+    return dato_iot
 
 
-CONFIGURATION_PATH: str = "./parametri.conf"
-DESTINATION_PATH: str = "./iotp/iodata.dbt"
-DECIMALS: int = 2
+def saveTelemetry(path, dato):
+    """
+    Salva il DatoIoT su file in append
+    """
+    try:
+        with open(path, "a") as file:
+            file.write(json.dumps(dato) + "\n")
+    except IOError:
+        print("Errore di scrittura sul file dati")
+
+
+def calculateStats():
+    """
+    Calcola e stampa le statistiche finali
+    """
+    if numero_misurazioni == 0:
+        print("Nessuna misurazione effettuata")
+        return
+
+    media_temp = round(somma_temperatura / numero_misurazioni, N_DECIMALI)
+    media_umid = round(somma_umidita / numero_misurazioni, N_DECIMALI)
+
+    print("Numero rilevazioni:", numero_misurazioni)
+    print("Temperatura media:", media_temp)
+    print("Umidità media:", media_umid)
+
 
 def main():
     """
-    The function reads some values from a json file, 
-    then it stamps a formacted version of the values
-    """    
+    Avvia la simulazione IoT e gestisce il ciclo di rilevazione
+    """
+    params = startSetup(CONFIGURATION_PATH)
 
-    params = loadParams(CONFIGURATION_PATH)
+    TEMPO_RILEVAZIONE = params["TEMPO_RILEVAZIONE"]
+    N_CABINE = params["N_CABINE"]
+    N_PONTI = params["N_PONTI"]
 
-    temp = on_temperatura(DECIMALS)
-    umudita = on_umidita(DECIMALS)
+    try:
+        while True:
+            dato = getTelemetryDevice(N_CABINE, N_PONTI)
+            print(json.dumps(dato, indent=4))
+            saveTelemetry(IOTDATA_PATH, dato)
+            time.sleep(TEMPO_RILEVAZIONE)
 
-# da sistemare
-    misuration = {
-    ‘‘cabina’‘: 125,
-    ‘‘ponte’‘: 2,
-    ‘‘rilevazione’‘: 1234,
-    ‘‘dataeora’‘: 1727283213.159432,
-    ‘‘temperatura’‘: 21.22,
-    ‘‘umidita’‘: 60.25
-    }
-
-    # scrivilo su json
-
-    
-
-    
+    except KeyboardInterrupt:
+        calculateStats()
 
 
-    pass
+if __name__ == "__main__":
+    main()
