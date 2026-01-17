@@ -2,10 +2,16 @@ from misurazione import on_temperatura, on_umidita
 import json
 import time
 import random
+from pathlib import Path
 
+# determino come percorso di riferimento la root della repository
+BASE_DIR = Path(__file__).resolve().parent
 
-CONFIGURATION_PATH = "./parametri.conf"
-IOTDATA_PATH = "../iotp/iotdata.dbt"
+from modules import Telemetria
+
+CONFIGURATION_PATH = BASE_DIR / "da/parametri.conf"
+IOTDATA_PATH = BASE_DIR / "iotp/iotdata.dbt"
+DEVICESTATUS_PATH = BASE_DIR / "da/device-status.json"
 N_DECIMALI = 2
 
 
