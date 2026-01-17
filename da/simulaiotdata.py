@@ -5,7 +5,7 @@ import random
 
 
 CONFIGURATION_PATH = "./parametri.conf"
-IOTDATA_PATH = "./iotp/iotdata.dbt"
+IOTDATA_PATH = "../iotp/iotdata.dbt"
 N_DECIMALI = 2
 
 
