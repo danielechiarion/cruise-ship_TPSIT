@@ -5,6 +5,32 @@ import random
 from pathlib import Path
 import sys
 
+# determino il logging per il file
+import logging
+from logging.handlers import TimedRotatingFileHandler
+# determino cartella e percorso dei file
+LOG_DIR = Path("logs")
+LOG_DIR.mkdir(exist_ok=True) # creo la cartella se non esistente
+LOG_FILE = LOG_DIR / "giot.log"
+# configurazione logger
+logger = logging.getLogger("GIOT_logger")
+logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
+# configuro handler in modo tale che crei un file diverso
+# per ogni giorno e che dopo N giorni (7) questi vengano eliminati
+# così è possibile vedere l'operatività di un dispositivo ogni singola giornata senza evitare accumuli di log all'infinito
+handler = TimedRotatingFileHandler(
+    filename=LOG_FILE,
+    when="midnight", # cambio file a mezzanotte
+    interval=1, # intervallo di un giorno
+    backupCount=7, # tieni traccia degli ultimi sette log
+    encoding='utf-8'
+)
+# configurazione formatter per il logger
+formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+
+
 # determino come percorso di riferimento la root della repository
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
@@ -32,6 +58,7 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
     # controllare se il file esiste, 
     # altrimenti uscire dalla funzione e resettare le variabili di programma, se necessario
     if not Path.exists(path):
+        logger.warning("Restarting GIOT with default variables")
         return
     
     # se il file esiste aprirlo e leggere alcuni dati per poter settare il programma
@@ -40,22 +67,25 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
             params = json.load(file)
             Telemetria.LAST_ID = params['last_id']
         except FileNotFoundError:
-            print("Errore: file di configurazione non trovato")
+            print(f"Errore: file {path} non trovato")
+            logger.error(f"Configuration file {path} not found")
             raise
         except PermissionError:
-            print("Errore: permessi insufficienti sul file di configurazione")
+            print(f"Errore: permessi insufficienti sul file {path}")
+            logger.error(f"Unsufficient permission on the file {path}")
             raise
         except json.JSONDecodeError:
-            print("Errore: file di configurazione JSON non valido")
+            print("Errore: file {path} JSON non valido")
+            logger.error(f"Invalid JSON format on the file {path}")
             raise
         except Exception as e:
             print(e)
+            logger.error(e)
 
-def saveDeviceStatus():
+def saveDeviceStatus(path = DEVICESTATUS_PATH):
     """Funzione che salva i dati e la configurazione attuale del dispositivo 
     una volta che il programma viene arrestato"""
 
-    global DEVICESTATUS_PATH # uso variabile globale
     # creazione oggetto device status
     device_status = {
         "last_id": Telemetria.LAST_ID
@@ -66,13 +96,16 @@ def saveDeviceStatus():
         try:
             json.dump(device_status, file)
         except PermissionError:
-            print("Errore: permessi insufficienti sul file di configurazione")
+            print(f"Errore: permessi insufficienti sul file {path}")
+            logger.error(f"Unsufficient permission on the file {path}")
             raise
         except json.JSONDecodeError:
-            print("Errore: file di configurazione JSON non valido")
+            print("Errore: file {path} JSON non valido")
+            logger.error(f"Invalid JSON format on the file {path}")
             raise
         except Exception as e:
             print(e)
+            logger.error(e)
 
 def startSetup(path = CONFIGURATION_PATH):
     """
@@ -84,16 +117,19 @@ def startSetup(path = CONFIGURATION_PATH):
         return params
     except FileNotFoundError:
         print("Errore: file di configurazione non trovato")
+        logger.error(f"Configuration file {path} not found")
         raise
     except PermissionError:
         print("Errore: permessi insufficienti sul file di configurazione")
+        logger.error(f"Unsufficient permission on the file {path}")
         raise
     except json.JSONDecodeError:
         print("Errore: file di configurazione JSON non valido")
+        logger.error(f"Invalid JSON format on the file {path}")
         raise
     except Exception as e:
         print(e)
-
+        logger.error(e)
 
 def getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI=0):
     """
@@ -127,6 +163,7 @@ def saveTelemetry(dato, path = IOTDATA_PATH):
             file.write(json.dumps(dato) + "\n")
     except IOError:
         print("Errore di scrittura sul file dati")
+        logger.error(f"Writing error on data file {path}")
 
 
 def calculateStats(n_decimali=0):
@@ -135,6 +172,7 @@ def calculateStats(n_decimali=0):
     """
     if numero_misurazioni == 0:
         print("Nessuna misurazione effettuata")
+        logger.warning("No measure gathered")
         return
 
     media_temp = round(somma_temperatura / numero_misurazioni, n_decimali)
