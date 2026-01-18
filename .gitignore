@@ -3,3 +3,6 @@
 # remove sensor status files inside the da and dc
 /da/device-status.json
 /dc/device-status.json
+
+# remove __pycache__
+**/__pycache__/
