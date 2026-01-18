@@ -10,7 +10,7 @@ class Telemetria:
 
     LAST_ID = 0 # ID univoco per la rilevazione. Se non impostato in precedenza parte da 0
 
-    def __init__(self, ponte, cabina, temperatura, umidita, rilevazione = None, dataeora = datetime.datetime.now()):
+    def __init__(self, ponte, cabina, temperatura, umidita, rilevazione = None, dataeora = datetime.datetime.now().timestamp()):
         """Costruttore della classe Telemetria che riceve i parametri e principali
         e controlla che il tipo sia quello corrispondente"""
 
@@ -23,10 +23,10 @@ class Telemetria:
             raise TypeError("'temperatura' attribute must be a float value")
         if not isinstance(umidita, float):
             raise TypeError("'umidita' attribute must be a float value")
-        if not isinstance(rilevazione, int):
+        if not(rilevazione is None) and not isinstance(rilevazione, int):
             raise TypeError("'rilevazione' attribute must be an integer")
-        if not isinstance(dataeora, datetime.datetime):
-            raise TypeError("'dataeora' attribute must be a datetime object")
+        if not isinstance(dataeora, float):
+            raise TypeError("'dataeora' attribute must be a timestamp")
         
         # cambio attributi impostati a None di default
         if rilevazione is None:

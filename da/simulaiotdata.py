@@ -3,9 +3,11 @@ import json
 import time
 import random
 from pathlib import Path
+import sys
 
 # determino come percorso di riferimento la root della repository
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
 
 from modules.Telemetria import Telemetria
 
@@ -33,9 +35,9 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
         return
     
     # se il file esiste aprirlo e leggere alcuni dati per poter settare il programma
-    with open(path, "r"):
+    with open(path, "r") as file:
         try:
-            params = json.load(path)
+            params = json.load(file)
             Telemetria.LAST_ID = params['last_id']
         except FileNotFoundError:
             print("Errore: file di configurazione non trovato")
@@ -49,6 +51,28 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
         except Exception as e:
             print(e)
 
+def saveDeviceStatus():
+    """Funzione che salva i dati e la configurazione attuale del dispositivo 
+    una volta che il programma viene arrestato"""
+
+    global DEVICESTATUS_PATH # uso variabile globale
+    # creazione oggetto device status
+    device_status = {
+        "last_id": Telemetria.LAST_ID
+    }
+
+    # salvataggio su file
+    with open(DEVICESTATUS_PATH, "w") as file:
+        try:
+            json.dump(device_status, file)
+        except PermissionError:
+            print("Errore: permessi insufficienti sul file di configurazione")
+            raise
+        except json.JSONDecodeError:
+            print("Errore: file di configurazione JSON non valido")
+            raise
+        except Exception as e:
+            print(e)
 
 def startSetup(path = CONFIGURATION_PATH):
     """
@@ -105,7 +129,7 @@ def saveTelemetry(dato, path = IOTDATA_PATH):
         print("Errore di scrittura sul file dati")
 
 
-def calculateStats():
+def calculateStats(n_decimali=0):
     """
     Calcola e stampa le statistiche finali
     """
@@ -113,12 +137,12 @@ def calculateStats():
         print("Nessuna misurazione effettuata")
         return
 
-    media_temp = round(somma_temperatura / numero_misurazioni)
-    media_umid = round(somma_umidita / numero_misurazioni)
+    media_temp = round(somma_temperatura / numero_misurazioni, n_decimali)
+    media_umid = round(somma_umidita / numero_misurazioni, n_decimali)
 
     print("Numero rilevazioni:", numero_misurazioni)
-    print("Temperatura media:", media_temp)
-    print("Umidità media:", media_umid)
+    print("Temperatura media:", media_temp, "°C")
+    print("Umidità media:", media_umid, "%")
 
 
 def main():
@@ -139,11 +163,12 @@ def main():
             dato = getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI) # ottenimento dati da dispositivo
             # restituzione e salvataggio dati
             print(json.dumps(dato.to_json(), indent=4))
-            saveTelemetry(dato)
+            saveTelemetry(dato.to_json())
 
             time.sleep(TEMPO_RILEVAZIONE) # attesa per nuova misurazione
     except KeyboardInterrupt:
-        calculateStats()
+        calculateStats(N_DECIMALI) # calcolo statistiche
+        saveDeviceStatus() # salvataggio variabili ultimo stato attivo dispositivo
     except Exception as e: # per segnalare qualsiasi tipo di errore
         print(e)
 
