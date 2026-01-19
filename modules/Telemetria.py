@@ -42,7 +42,7 @@ class Telemetria:
 
     # I metodi __eq__ e __hash__ potrebbero essere utili per evitare duplicati
     # dello stesso oggetto all'interno di un set
-    def __eq__(self, other):
+    def __eq__(self, other: Telemetria):
         """Metodo di uguaglianza tra due oggetti Telemetria"""
 
         # se i due oggetti non sono della stessa classe 
@@ -72,7 +72,7 @@ class Telemetria:
         }
     
     @staticmethod
-    def from_json(data):
+    def from_json(data: dict):
         """Metodo statico per tradurre un dizionario JSON in
         un oggetto della Telemetria"""
 
