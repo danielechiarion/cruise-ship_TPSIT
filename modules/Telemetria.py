@@ -1,3 +1,7 @@
+"""
+# TODO Aggiungere qui la descrizione del modulo Telemetria.
+"""
+
 import datetime
 import ast
 
@@ -8,11 +12,22 @@ class Telemetria:
     La classe quindi viene definita più genericamente possibile per essere
     utilizzata in vari contesti."""
 
-    LAST_ID = 0 # ID univoco per la rilevazione. Se non impostato in precedenza parte da 0
+    # ID univoco per la rilevazione. Se non impostato in precedenza parte da 0
+    LAST_ID = 0
 
-    def __init__(self, ponte, cabina, temperatura, umidita, rilevazione = None, dataeora = datetime.datetime.now().timestamp()):
-        """Costruttore della classe Telemetria che riceve i parametri e principali
-        e controlla che il tipo sia quello corrispondente"""
+    def __init__(
+        self, 
+        ponte: int, 
+        cabina: int, 
+        temperatura: float, 
+        umidita: float, 
+        rilevazione: int = None, 
+        dataeora: float = datetime.datetime.now().timestamp()
+    ):
+        """
+        Costruttore della classe Telemetria che riceve i parametri e principali
+        e controlla che il tipo sia quello corrispondente
+        """
 
         # controllo se i tipi sono corretti
         if not isinstance(ponte, int):
@@ -42,7 +57,7 @@ class Telemetria:
 
     # I metodi __eq__ e __hash__ potrebbero essere utili per evitare duplicati
     # dello stesso oggetto all'interno di un set
-    def __eq__(self, other: Telemetria):
+    def __eq__(self, other: "Telemetria"):
         """Metodo di uguaglianza tra due oggetti Telemetria"""
 
         # se i due oggetti non sono della stessa classe 
@@ -52,16 +67,22 @@ class Telemetria:
         
         # altrimenti confronto l'identificativo univoco della cabina
         # e il numero di rilevazione
-        return self.pone == other.ponte and self.cabina == other.cabina and self.rilevazione == other.rilevazione
+        return self.pone == other.ponte \
+        and self.cabina == other.cabina \
+        and self.rilevazione == other.rilevazione
     
     def __hash__(self):
-        """Metodo per determinare l'hash di una telemetria
-        basandolo sui suoi elementi univoci"""
+        """
+        Metodo per determinare l'hash di una telemetria
+        basandolo sui suoi elementi univoci
+        """
         return hash(self.ponte, self.cabina, self.rilevazione)
     
     def to_json(self):
-        """Metodo per convertire l'oggetto in un dizionario per la
-        successiva serializzazione in JSON"""
+        """
+        Metodo per convertire l'oggetto in un dizionario per la
+        successiva serializzazione in JSON
+        """
         return {
             "cabina": self.cabina,
             "ponte": self.ponte,
@@ -88,7 +109,14 @@ class Telemetria:
         if not isinstance(data, dict):
             raise TypeError("The param given in input is not a dictionary")
         
-        return Telemetria(data['ponte'], data['cabina'], data['temperatura'], data['umidita'], data['rilevazione'], data['dataeora'])
+        return Telemetria(
+            data['ponte'],
+            data['cabina'],
+            data['temperatura'],
+            data['umidita'],
+            data['rilevazione'],
+            data['dataeora']
+        )
 
     @staticmethod
     def get_ID():

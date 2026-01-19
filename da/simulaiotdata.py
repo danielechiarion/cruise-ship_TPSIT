@@ -17,7 +17,8 @@ logger = logging.getLogger("GIOT_logger")
 logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
 # configuro handler in modo tale che crei un file diverso
 # per ogni giorno e che dopo N giorni (7) questi vengano eliminati
-# così è possibile vedere l'operatività di un dispositivo ogni singola giornata senza evitare accumuli di log all'infinito
+# così è possibile vedere l'operatività di un dispositivo ogni singola giornata
+# senza evitare accumuli di log all'infinito
 handler = TimedRotatingFileHandler(
     filename=LOG_FILE,
     when="midnight", # cambio file a mezzanotte
@@ -48,20 +49,23 @@ somma_umidita = 0.0
 numero_misurazioni = 0
 
 
-def recoverDeviceStatus(path = DEVICESTATUS_PATH):
+def recoverDeviceStatus(path:str|Path = DEVICESTATUS_PATH):
     """Funzione che legge da un file .json, se esistente,
     i dati dell'ultimo stato di attività del dispositivo, in
     modo da poter ripristinare il dispositivo in modo corretto. 
     Nel caso in cui il file non venga trovato alcuni contatori e variabili
-    verranno resettate, come se il programma non fosse mai stato avviato in precedenza."""
+    verranno resettate, come se il programma non fosse mai 
+    stato avviato in precedenza."""
 
     # controllare se il file esiste, 
-    # altrimenti uscire dalla funzione e resettare le variabili di programma, se necessario
+    # altrimenti uscire dalla funzione 
+    # e resettare le variabili di programma, se necessario
     if not Path.exists(path):
         logger.warning("Restarting GIOT with default variables")
         return
     
-    # se il file esiste aprirlo e leggere alcuni dati per poter settare il programma
+    # se il file esiste aprirlo e leggere alcuni dati 
+    # per poter settare il programma
     with open(path, "r") as file:
         try:
             params = json.load(file)
@@ -82,7 +86,7 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
             print(e)
             logger.error(e)
 
-def saveDeviceStatus(path = DEVICESTATUS_PATH):
+def saveDeviceStatus(path:str|Path = DEVICESTATUS_PATH):
     """Funzione che salva i dati e la configurazione attuale del dispositivo 
     una volta che il programma viene arrestato"""
 
@@ -107,7 +111,7 @@ def saveDeviceStatus(path = DEVICESTATUS_PATH):
             print(e)
             logger.error(e)
 
-def startSetup(path = CONFIGURATION_PATH):
+def startSetup(path:str|Path = CONFIGURATION_PATH):
     """
     Legge i parametri di configurazione dal file JSON
     """
@@ -131,7 +135,7 @@ def startSetup(path = CONFIGURATION_PATH):
         print(e)
         logger.error(e)
 
-def getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI=0):
+def getTelemetryDevice(N_CABINE:int, N_PONTI:int, N_DECIMALI:int = 0):
     """
     Genera un DatoIoT simulation
     """
@@ -145,7 +149,8 @@ def getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI=0):
     cabina = random.randint(1, N_CABINE)
     ponte = random.randint(1, N_PONTI)
 
-    dato_iot = Telemetria(ponte, cabina, temperatura, umidita) # definizione telemetria
+    # definizione telemetria
+    dato_iot = Telemetria(ponte, cabina, temperatura, umidita)
 
     somma_temperatura += temperatura
     somma_umidita += umidita
@@ -154,7 +159,7 @@ def getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI=0):
     return dato_iot
 
 
-def saveTelemetry(dato, path = IOTDATA_PATH):
+def saveTelemetry(dato:dict, path:str|Path = IOTDATA_PATH):
     """
     Salva il DatoIoT su file in append
     """
@@ -166,7 +171,7 @@ def saveTelemetry(dato, path = IOTDATA_PATH):
         logger.error(f"Writing error on data file {path}")
 
 
-def calculateStats(n_decimali=0):
+def calculateStats(n_decimali:int = 0):
     """
     Calcola e stampa le statistiche finali
     """
@@ -198,7 +203,8 @@ def main():
 
     try:
         while True:
-            dato = getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI) # ottenimento dati da dispositivo
+            # ottenimento dati da dispositivo
+            dato = getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI)
             # restituzione e salvataggio dati
             print(json.dumps(dato.to_json(), indent=4))
             saveTelemetry(dato.to_json())
@@ -206,7 +212,8 @@ def main():
             time.sleep(TEMPO_RILEVAZIONE) # attesa per nuova misurazione
     except KeyboardInterrupt:
         calculateStats(N_DECIMALI) # calcolo statistiche
-        saveDeviceStatus() # salvataggio variabili ultimo stato attivo dispositivo
+        # salvataggio variabili ultimo stato attivo dispositivo
+        saveDeviceStatus()
     except Exception as e: # per segnalare qualsiasi tipo di errore
         print(e)
 
