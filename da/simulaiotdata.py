@@ -17,7 +17,8 @@ logger = logging.getLogger("GIOT_logger")
 logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
 # configuro handler in modo tale che crei un file diverso
 # per ogni giorno e che dopo N giorni (7) questi vengano eliminati
-# così è possibile vedere l'operatività di un dispositivo ogni singola giornata senza evitare accumuli di log all'infinito
+# così è possibile vedere l'operatività di un dispositivo ogni singola giornata
+# senza evitare accumuli di log all'infinito
 handler = TimedRotatingFileHandler(
     filename=LOG_FILE,
     when="midnight", # cambio file a mezzanotte
@@ -53,15 +54,18 @@ def recoverDeviceStatus(path = DEVICESTATUS_PATH):
     i dati dell'ultimo stato di attività del dispositivo, in
     modo da poter ripristinare il dispositivo in modo corretto. 
     Nel caso in cui il file non venga trovato alcuni contatori e variabili
-    verranno resettate, come se il programma non fosse mai stato avviato in precedenza."""
+    verranno resettate, come se il programma non fosse mai 
+    stato avviato in precedenza."""
 
     # controllare se il file esiste, 
-    # altrimenti uscire dalla funzione e resettare le variabili di programma, se necessario
+    # altrimenti uscire dalla funzione 
+    # e resettare le variabili di programma, se necessario
     if not Path.exists(path):
         logger.warning("Restarting GIOT with default variables")
         return
     
-    # se il file esiste aprirlo e leggere alcuni dati per poter settare il programma
+    # se il file esiste aprirlo e leggere alcuni dati 
+    # per poter settare il programma
     with open(path, "r") as file:
         try:
             params = json.load(file)
@@ -145,7 +149,8 @@ def getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI=0):
     cabina = random.randint(1, N_CABINE)
     ponte = random.randint(1, N_PONTI)
 
-    dato_iot = Telemetria(ponte, cabina, temperatura, umidita) # definizione telemetria
+    # definizione telemetria
+    dato_iot = Telemetria(ponte, cabina, temperatura, umidita)
 
     somma_temperatura += temperatura
     somma_umidita += umidita
@@ -198,7 +203,8 @@ def main():
 
     try:
         while True:
-            dato = getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI) # ottenimento dati da dispositivo
+            # ottenimento dati da dispositivo
+            dato = getTelemetryDevice(N_CABINE, N_PONTI, N_DECIMALI)
             # restituzione e salvataggio dati
             print(json.dumps(dato.to_json(), indent=4))
             saveTelemetry(dato.to_json())
@@ -206,7 +212,8 @@ def main():
             time.sleep(TEMPO_RILEVAZIONE) # attesa per nuova misurazione
     except KeyboardInterrupt:
         calculateStats(N_DECIMALI) # calcolo statistiche
-        saveDeviceStatus() # salvataggio variabili ultimo stato attivo dispositivo
+        # salvataggio variabili ultimo stato attivo dispositivo
+        saveDeviceStatus()
     except Exception as e: # per segnalare qualsiasi tipo di errore
         print(e)
 
