@@ -1,0 +1,69 @@
+class Sensore:
+    """Classe per la gestione di un sensore e di tutte le
+    relative configurazioni"""
+
+    def __init__(self, nome:str, 
+                 temperatura_minima:float, 
+                 temperatura_massima:float, 
+                 umidita_minima:float, 
+                 umidita_massima:float, 
+                 errore_temperatura:float, 
+                 errore_umidita:float):
+        """Costruttore che richiede il nome del dispositivo e tutte
+        le sue specifiche e indicazioni di attività 
+        come range di valori nelle misurazioni ed errori"""
+
+        # controllo se i tipi sono corretti
+        if not isinstance(nome, str):
+            raise TypeError("'nome' must be a string")
+        if not isinstance(temperatura_minima, float):
+            raise TypeError("'temperatura_minima' must be a float value")
+        if not isinstance(temperatura_massima, float):
+            raise TypeError("'temperatura_massima' must be a float value")
+        if not isinstance(umidita_minima, float):
+            raise TypeError("'umidita_minima' must be a float value")
+        if not isinstance(umidita_massima, float):
+            raise TypeError("'umidita_massima' must be a float value")
+        if not isinstance(errore_temperatura, float):
+            raise TypeError("'errore_temperatura' must be a float value")
+        if not isinstance(errore_umidita, float):
+            raise TypeError("'errore_umidita' must be a float value")
+        
+        # assegnazione valori
+        self.nome = nome
+        self.temperatura_minima = temperatura_minima
+        self.temperatura_massima = temperatura_massima
+        self.umidita_minima = umidita_minima
+        self.umidita_massima = umidita_massima
+        self.errore_umidita = errore_umidita
+        self.errore_temperatura = errore_temperatura
+
+    def to_json(self):
+        """Metodo per la trasformazione di un oggetto Sensore
+        in un oggetto json (dict) adatto al salvataggio su file"""
+
+        return {
+            "nome":self.nome,
+            "tmin":self.temperatura_minima,
+            "tmax":self.temperatura_massima,
+            "umin":self.umidita_minima,
+            "umax":self.umidita_massima,
+            "erroret":self.errore_temperatura,
+            "erroreu":self.errore_umidita
+        }
+    
+    @staticmethod
+    def from_json(object:dict):
+        """Metodo per la conversione da oggetto json (dict)
+        ad un'istanza della classe sensore"""
+
+        if not isinstance(object, dict):
+            raise TypeError("'object' must a be a dictionnaire to convert it from json")
+        
+        return Sensore(object['nome'], 
+                       object['tmin'], 
+                       object['tmax'], 
+                       object['umin'], 
+                       object['umax'], 
+                       object['erroret'], 
+                       object['erroreu'])
