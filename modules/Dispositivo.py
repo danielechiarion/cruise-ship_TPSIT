@@ -1,6 +1,6 @@
 import abc # libreria per classi astratte
 
-class Dispositivo:
+class Dispositivo(abc.ABC):
     """Classe per la gestione di un dispositivo"""
 
     def __init__(self, identita:str):
@@ -27,7 +27,6 @@ class Dispositivo:
         """Metodo hash per l'istanza"""
         return hash(self.identita)
     
-    # utilizzo metodi astratti
     @abc.abstractmethod
     def to_json(self):
         """Metodo per la conversione di un dispositivo ad un oggetto JSON, 

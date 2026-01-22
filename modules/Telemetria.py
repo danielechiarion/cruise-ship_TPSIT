@@ -162,8 +162,8 @@ class Telemetria_media(Telemetria):
 
         return {
             "dataeora":self.dataeora,
-            "temperatura":self.temperatura,
-            "umididita":self.umidita
+            "temperaturam":self.temperatura,
+            "umididitam":self.umidita
         }
     
     @staticmethod
