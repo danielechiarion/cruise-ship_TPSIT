@@ -1,7 +1,3 @@
-"""
-# TODO Aggiungere qui la descrizione del modulo Telemetria.
-"""
-
 import datetime
 import ast
 
