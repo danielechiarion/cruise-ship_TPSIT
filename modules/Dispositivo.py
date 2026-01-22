@@ -1,0 +1,103 @@
+import abc # libreria per classi astratte
+
+class Dispositivo:
+    """Classe per la gestione di un dispositivo"""
+
+    def __init__(self, identita:str):
+        """Costruttore di un dispositivo che per ora
+        necessita solo dell'identità"""
+
+        # controllo se i tipi sono corretti
+        if not isinstance(identita, str):
+            raise TypeError("'identita' attribute must be a string")
+        
+        # assegnazione attributi
+        self.identita = identita
+
+    def __eq__(self, other:"Dispositivo"):
+        """Metodo equals per il confronto tra dispositivi con l'identità"""
+
+        # se other non è istanza della return false
+        if not isinstance(other, Dispositivo):
+            return False
+        
+        return self.identita == other.identita
+    
+    def __hash__(self):
+        """Metodo hash per l'istanza"""
+        return hash(self.identita)
+    
+    # utilizzo metodi astratti
+    @abc.abstractmethod
+    def to_json(self):
+        """Metodo per la conversione di un dispositivo ad un oggetto JSON, 
+        quindi ad un dizionario"""
+        pass
+
+    @staticmethod
+    @abc.abstractmethod
+    def from_json(object:dict):
+        """Metodo per la conversione da un oggetto JSON ad un dispositivo"""
+        pass
+
+
+class Dispositivo_DA(Dispositivo):
+    """Classe per il gateway del sistema"""
+
+    def __init__(self, identita):
+        """Costruttore per il DA. 
+        In questo caso il dispositivo non necessita di attributi aggiuntivi
+        rispetto alla classe genitore"""
+
+        super().__init__(identita)
+
+    def to_json(self):
+        """Metodo per la conversione da un dispositivo ad un oggetto JSON"""
+        return {
+            "identita": self.identita
+        }
+    
+    @staticmethod
+    def from_json(other:dict):
+        """Metodo per la conversione di un oggetto json ad un dispositivo"""
+
+        if not isinstance(other, dict):
+            raise TypeError("'object' must be a dictionnaire for the conversion from JSON")
+        
+        return Dispositivo_DA(other['identita'])
+
+    
+class Dispositivo_DC(Dispositivo):
+    """Classe per il dispositivo che gestisce i sensori"""
+
+    def __init__(self, identita:int, ponte:int, cabina:int):
+        """Costruttore del dispositivo DC che implementa
+        anche ponte e cabina"""
+
+        # controllo se i tipi sono corretti
+        if not isinstance(ponte, int):
+            raise TypeError("'ponte' attribute must be an integer")
+        if not isinstance(cabina, int):
+            raise TypeError("'cabina' attribute must be an integer")
+        
+        # assegnazione valori
+        super().__init__(identita)
+        self.ponte = ponte
+        self.cabina = cabina
+
+    def to_json(self):
+        """Metodo per la conversione da un dispositivo ad un oggetto JSON"""
+        return {
+            "identita": self.identita,
+            "cabina": self.cabina,
+            "ponte": self.ponte
+        }
+    
+    @staticmethod
+    def from_json(other:dict):
+        """Metodo per la conversione di un oggetto json ad un dispositivo"""
+
+        if not isinstance(other, dict):
+            raise TypeError("'object' must be a dictionnaire for the conversion from JSON")
+        
+        return Dispositivo_DC(other['identita'], other['ponte'], other['cabina'])

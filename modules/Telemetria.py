@@ -67,11 +67,7 @@ class Telemetria_istantanea(Telemetria):
         La rilevazione corrisponde all'ID che la identifica univocamente
         """
 
-        # controllo se i tipi sono corretti
-        if not isinstance(temperatura, float):
-            raise TypeError("'temperatura' attribute must be a float value")
-        if not isinstance(umidita, float):
-            raise TypeError("'umidita' attribute must be a float value")
+        # controllo correttezza attributi
         if (rilevazione is not None) and not isinstance(rilevazione, int):
             raise TypeError("'rilevazione' attribute must be an integer")
         
@@ -139,10 +135,6 @@ class Telemetria_media(Telemetria):
         """
 
         # controllo se i tipi sono corretti
-        if not isinstance(temperatura, float):
-            raise TypeError("'temperatura' attribute must be a float value")
-        if not isinstance(umidita, float):
-            raise TypeError("'umidita' attribute must be a float value")
         if not isinstance(dataeora, float):
             raise TypeError("'dataeora' attribute must be a timestamp")
         
