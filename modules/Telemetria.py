@@ -1,24 +1,14 @@
 import datetime
-import ast
+import abc # modulo per le classi astratte
 
-class Telemetria:
-    """Classe per la gestione la telemetria di temperatura e umidità e la sua 
-    gestione all'interno dei vari dispositivi IoT. 
-    
-    La classe quindi viene definita più genericamente possibile per essere
-    utilizzata in vari contesti."""
-
-    # ID univoco per la rilevazione. Se non impostato in precedenza parte da 0
-    LAST_ID = 0
+class Telemetria(abc.ABC):
+    """Classe genitore per la gestione dei dati misurati 
+    all'interno di una telemetria"""
 
     def __init__(
         self, 
-        ponte: int, 
-        cabina: int, 
         temperatura: float, 
         umidita: float, 
-        rilevazione: int = None, 
-        dataeora: float = datetime.datetime.now().timestamp()
     ):
         """
         Costruttore della classe Telemetria che riceve i parametri e principali
@@ -26,98 +16,168 @@ class Telemetria:
         """
 
         # controllo se i tipi sono corretti
-        if not isinstance(ponte, int):
-            raise TypeError("'ponte' attribute must be an integer")
-        if not isinstance(cabina, int):
-            raise TypeError("'cabina' attribute must be an integer")
         if not isinstance(temperatura, float):
             raise TypeError("'temperatura' attribute must be a float value")
         if not isinstance(umidita, float):
             raise TypeError("'umidita' attribute must be a float value")
-        if not(rilevazione is None) and not isinstance(rilevazione, int):
-            raise TypeError("'rilevazione' attribute must be an integer")
-        if not isinstance(dataeora, float):
-            raise TypeError("'dataeora' attribute must be a timestamp")
-        
-        # cambio attributi impostati a None di default
-        if rilevazione is None:
-            rilevazione = Telemetria.get_ID()
         
         # assegnazione attributi
-        self.ponte = ponte
-        self.cabina = cabina
         self.temperatura = temperatura
         self.umidita = umidita
+
+    # definizione metodi astratti che
+    # verranno obbligatoriamente implementati nelle classi figlie
+    @abc.abstractmethod
+    def __eq__():
+        """Equals per confrontare due telemetrie"""
+        pass
+
+    @abc.abstractmethod
+    def __hash__():
+        """Hash per confrontare due telemetrie. 
+        Assieme all'equals vengono utilizzati in tipi di dato come
+        il set. """
+        pass
+
+    @abc.abstractmethod
+    def to_json():
+        """Metodo per la conversione dell'oggetto in un dizionario
+        pronto per essere salvato in json"""
+        pass
+
+    @staticmethod
+    @abc.abstractmethod
+    def from_json(object:dict):
+        """Metodo per la conversione del dizionario a elemento della classe corrente"""
+        pass
+
+
+class Telemetria_istantanea(Telemetria):
+    """Classe per la telemetria istantanea che estende la classe
+    della telemetria generica"""
+
+    # definizione attributo statico per conteggiare
+    # gli ID delle rilevazioni
+    LAST_ID = 0
+
+    def __init__(self, temperatura:float, umidita:float, rilevazione:None):
+        """
+        Costruttore della classe Telemetria istantanea che riceve i parametri e principali
+        e controlla che il tipo sia quello corrispondente. 
+        La rilevazione corrisponde all'ID che la identifica univocamente
+        """
+
+        # controllo se i tipi sono corretti
+        if not isinstance(temperatura, float):
+            raise TypeError("'temperatura' attribute must be a float value")
+        if not isinstance(umidita, float):
+            raise TypeError("'umidita' attribute must be a float value")
+        if (rilevazione is not None) and not isinstance(rilevazione, int):
+            raise TypeError("'rilevazione' attribute must be an integer")
+        
+        # se rilevazione non è stato settato 
+        # viene assegnato automaticamente con un contatore progressivo
+        rilevazione = Telemetria_istantanea.get_ID()
+        
+        # assegnazione attributi
+        super().__init__(temperatura, umidita)
         self.rilevazione = rilevazione
-        self.dataeora = dataeora
 
-    # I metodi __eq__ e __hash__ potrebbero essere utili per evitare duplicati
-    # dello stesso oggetto all'interno di un set
-    def __eq__(self, other: "Telemetria"):
-        """Metodo di uguaglianza tra due oggetti Telemetria"""
-
-        # se i due oggetti non sono della stessa classe 
-        # l'uguaglianza non è verificata, quindi ritorno False
-        if not isinstance(other, Telemetria):
+    def __eq__(self, other:"Telemetria_istantanea"):
+        """Metodo equals che confronta le telemetrie
+        istantanee in base alla rilevazione"""
+        
+        # se other non è istanza della classe return false
+        if not isinstance(other, Telemetria_istantanea):
             return False
         
-        # altrimenti confronto l'identificativo univoco della cabina
-        # e il numero di rilevazione
-        return self.pone == other.ponte \
-        and self.cabina == other.cabina \
-        and self.rilevazione == other.rilevazione
+        return self.rilevazione == other.rilevazione
     
     def __hash__(self):
-        """
-        Metodo per determinare l'hash di una telemetria
-        basandolo sui suoi elementi univoci
-        """
-        return hash(self.ponte, self.cabina, self.rilevazione)
+        """Metodo hash della classe"""
+        return hash(self.rilevazione)
     
     def to_json(self):
-        """
-        Metodo per convertire l'oggetto in un dizionario per la
-        successiva serializzazione in JSON
-        """
+        """Metodo per la conversione della telemetria istantanea in un dizionario 
+        per la conversione in json"""
+
         return {
-            "cabina": self.cabina,
-            "ponte": self.ponte,
-            "rilevazione": self.rilevazione,
-            "dataeora": self.dataeora,
-            "temperatura": self.temperatura,
-            "umidita": self.umidita
+            "rilevazione":self.rilevazione,
+            "temperatura":self.temperatura,
+            "umididita":self.umidita
         }
     
     @staticmethod
-    def from_json(data: dict):
-        """Metodo statico per tradurre un dizionario JSON in
-        un oggetto della Telemetria"""
-
-        # se l'oggetto è una stringa controllo la coversione in un dizionario
-        if isinstance(data, str):
-            try:
-                data = ast.literal_eval(data)
-            except TypeError:
-                raise TypeError("The string given as an input cannot be translated to a dictionary")
-            
-        # altrimenti se l'oggetto non era in principio nè una stringa nè un dizionario
-        # ritorno un errore
-        if not isinstance(data, dict):
-            raise TypeError("The param given in input is not a dictionary")
+    def from_json(object:dict):
+        """Metodo per la conversione del dizionario in un oggetto utile alla telemetria"""
+        if not isinstance(object, dict):
+            raise TypeError("'object' attribute must be a dictionairre for the conversion from JSON")
         
-        return Telemetria(
-            data['ponte'],
-            data['cabina'],
-            data['temperatura'],
-            data['umidita'],
-            data['rilevazione'],
-            data['dataeora']
-        )
+        return Telemetria_istantanea(object['temperatura'], object['umidita'], object['rilevazione'])
 
     @staticmethod
     def get_ID():
-        """Metodo statico per aggiornare ID e restituirlo
-        per l'identificativo univoco della rilevazione"""
+        """Metodo statico per l'ottenimento di un ID automatico
+        aggiornando il contatore interno alla classe"""
 
-        Telemetria.LAST_ID += 1
-        return Telemetria.LAST_ID
+        Telemetria_istantanea.LAST_ID += 1
+        return Telemetria_istantanea.LAST_ID
+    
+    
+class Telemetria_media(Telemetria):
+    """Classe per la telemetria media che estende la classe
+    della telemetria generica"""
+
+    # definizione attributo statico per conteggiare
+    # gli ID delle rilevazioni
+    LAST_ID = 0
+
+    def __init__(self, temperatura:float, umidita:float, dataeora:float = datetime.datetime.now().timestamp()):
+        """
+        Costruttore della classe Telemetria media che riceve i parametri e principali
+        e controlla che il tipo sia quello corrispondente. 
+        """
+
+        # controllo se i tipi sono corretti
+        if not isinstance(temperatura, float):
+            raise TypeError("'temperatura' attribute must be a float value")
+        if not isinstance(umidita, float):
+            raise TypeError("'umidita' attribute must be a float value")
+        if not isinstance(dataeora, float):
+            raise TypeError("'dataeora' attribute must be a timestamp")
+        
+        # assegnazione attributi
+        super().__init__(temperatura, umidita)
+        self.dataeora = dataeora
+
+    def __eq__(self, other:"Telemetria_media"):
+        """Metodo equals che confronta le telemetrie
+        medie in base a data e ora"""
+        
+        # se other non è istanza della classe return false
+        if not isinstance(other, Telemetria_media):
+            return False
+        
+        return self.dataeora == other.dataeora
+    
+    def __hash__(self):
+        """Metodo hash della classe"""
+        return hash(self.dataeora)
+    
+    def to_json(self):
+        """Metodo per la conversione della telemetria media in un dizionario 
+        per la conversione in json"""
+
+        return {
+            "dataeora":self.dataeora,
+            "temperatura":self.temperatura,
+            "umididita":self.umidita
+        }
+    
+    @staticmethod
+    def from_json(object:dict):
+        """Metodo per la conversione del dizionario in un oggetto utile alla telemetria"""
+        if not isinstance(object, dict):
+            raise TypeError("'object' attribute must be a dictionairre for the conversion from JSON")
+        
+        return Telemetria_istantanea(object['temperatura'], object['umidita'], object['dataeora'])
