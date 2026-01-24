@@ -2,6 +2,8 @@ import socket
 import json
 import sys
 from pathlib import Path
+from .modules.Sensore import Sensore
+from .modules.Dispositivo import Dispositivo_DC
 
 # Determino come percorso di riferimento la root della repository
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,25 +27,37 @@ def test():
     raise NotImplementedError("This func is used only for testing non in production")
 
 
+SERVER_IP = "192.168.1.10"  # IP del PC server
+PORT = 67420
+
+
 def main():
     # load parameters
     params = load_config()
 
-    CABINA = params["cabina"]
-    PONTE = params["ponte"]
+    # Create the device and sensor objects
+    dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"])
+    sensore = Sensore.from_json(params["sensore"])
 
-    T_MIN = params["sensore"]["tmin"]
-    T_MAX = params["sensore"]["tmax"]
-    U_MIN = params["sensore"]["umin"]
-    U_MAX = params["sensore"]["umax"]
 
     # Establish a connection with the GIOT
-    
+    client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
     # Get the TEMPO_ATTESA from GIOT
 
     # Start the core loop
     # 1. Get the data from the sensors
     # 2. Send the data to the GIOT
     # 3. Sleep for TEMPO_ATTESA
-    
+
+    client_socket.connect((SERVER_IP, PORT))
+
+    response = client_socket.recv(1024)
+
+    print("Risposta dal server:", response.decode())
+
+    client_socket.close()
+
+
+
 
