@@ -1,5 +1,5 @@
 from Sensore import Sensore
-from Dispositivo import Dispositivo_DA, Dispositivo_DC, Dispositivo
+from Dispositivo import Dispositivo_DA, Dispositivo_DC
 from Telemetria import Telemetria_media, Telemetria_istantanea
 
 class Invio_DC:
