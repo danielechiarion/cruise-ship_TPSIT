@@ -59,10 +59,10 @@ class Invio_DC:
 
         if not isinstance(object, dict):
             raise TypeError("'object' must be a dictionairre to convert from json")
-        
+
         sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
         telemetria_part = object.pop("telemetria")
-        
+
         return Invio_DC(Sensore.from_json(sensore_part), 
                         Dispositivo_DC.from_json(object), 
                         Telemetria_istantanea.from_json(telemetria_part))
