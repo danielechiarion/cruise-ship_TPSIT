@@ -1,15 +1,18 @@
 import socket
 import json
 import sys
+from time import sleep
 from pathlib import Path
-from .modules.Sensore import Sensore
-from .modules.Dispositivo import Dispositivo_DC
-from .modules.Invio import Invio_DC
-from .modules.Telemetria import Telemetria_istantanea
 
 # Determino come percorso di riferimento la root della repository
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
+
+from misurazione import on_temperatura, on_umidita
+from modules.Sensore import Sensore
+from modules.Dispositivo import Dispositivo_DC
+from modules.Invio import Invio_DC
+from modules.Telemetria import Telemetria_istantanea
 
 CONFIG_PATH: Path = BASE_DIR / "dc/configurazionedc.conf"
 
@@ -25,12 +28,8 @@ def load_config():
     return config
 
 
-def test():
-    raise NotImplementedError("This func is used only for testing non in production")
-
-
 SERVER_IP = "192.168.1.10"  # IP del PC server
-PORT = 67420
+PORT = 42067
 
 
 def main():
@@ -44,28 +43,42 @@ def main():
     # Establish a connection with the GIOT
     client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-    client_socket.connect((SERVER_IP, PORT))
+    if client_sock is None:
+        raise Exception("Could not create the socket.")
+
+    client_sock.connect((SERVER_IP, PORT))
 
     # Get the TEMPO_ATTESA from GIOT
-    response = client_socket.recv(1024)
+    response = client_sock.recv(1024)
 
-    TEMPO_ATTESA = int(response.decode())
-
+    TEMPO_ATTESA = float(response.decode())
 
     # Start the core loop
-    # 1. Get the data from the sensors
-    # 2. Send the data to the GIOT
-    # 3. Sleep for TEMPO_ATTESA
+    while (True):
+        # 1. Get the data from the sensors
+        temp = on_temperatura(3)
+        humidity = on_umidita(3)
 
-    # Create the obj to send data
-    invio_dc = Invio_DC()
+        telemetria = Telemetria_istantanea(temperatura=temp, umidita=humidity, rilevazione=None)
+
+        # 2. Send the data to the GIOT
+        # 2.1. Create the instance of Invio_DC to prepare the message
+        invio_dc = Invio_DC(sensore=sensore, dispositivo=dispositivo, telemetria=telemetria)
+
+        # 2.2. Send the message to the GIOT
+        client_sock.sendall(str(invio_dc.to_json()).encode())
+
+        # 3. Sleep for TEMPO_ATTESA
+        sleep(TEMPO_ATTESA)
+
+    client_sock.close()
 
 
-
-    print("Risposta dal server:", response.decode())
-
-    client_socket.close()
-
-
-
-
+try:
+    main()
+except KeyboardInterrupt:
+    print("User interrupted the program.")
+except TimeoutError:
+    print("The server took to long to accept the connection.")
+except Exception as e:
+    print(e)

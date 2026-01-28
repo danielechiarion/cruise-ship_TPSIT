@@ -100,7 +100,7 @@ class Telemetria_istantanea(Telemetria):
         return {
             "rilevazione":self.rilevazione,
             "temperatura":self.temperatura,
-            "umididita":self.umidita
+            "umidita":self.umidita
         }
     
     @staticmethod

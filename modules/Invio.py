@@ -1,6 +1,6 @@
-from Sensore import Sensore
-from Dispositivo import Dispositivo_DA, Dispositivo_DC
-from Telemetria import Telemetria_media, Telemetria_istantanea
+from modules.Sensore import Sensore
+from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
+from modules.Telemetria import Telemetria_media, Telemetria_istantanea
 
 class Invio_DC:
     """Classe che si occupa della gestione di dati che vengono inviati
@@ -58,7 +58,7 @@ class Invio_DC:
         in un'istanza della classe di invio"""
 
         if not isinstance(object, dict):
-            raise TypeError("'object' must be a dictionairre to convert from json")
+            raise TypeError("'object' must be a dictionary to convert from json")
 
         sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
         telemetria_part = object.pop("telemetria")
