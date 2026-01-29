@@ -42,7 +42,16 @@ def main():
     if client_sock is None:
         raise Exception("Could not create the socket.")
 
-    client_sock.connect((params["IPserver"], params["porta"]))
+    # Try to connect to the server with a timeout mechanism
+    for i in range(5):
+        try: 
+            client_sock.connect((params["IPserver"], params["porta"]))
+            break
+        except TimeoutError:
+            if i >= 4:
+                raise TimeoutError("The server took to long to accept the connection.")
+            print("Connection timeout, retrying...")
+            sleep(2)
 
     # Get the TEMPO_ATTESA from GIOT
     response = client_sock.recv(1024)
@@ -69,12 +78,12 @@ def main():
 
     client_sock.close()
 
-
-try:
-    main()
-except KeyboardInterrupt:
-    print("User interrupted the program.")
-except TimeoutError:
-    print("The server took to long to accept the connection.")
-except Exception as e:
-    print(e)
+if __name == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("User interrupted the program.")
+    except TimeoutError:
+        print("The server took to long to accept the connection.")
+    except Exception as e:
+        print(e)
