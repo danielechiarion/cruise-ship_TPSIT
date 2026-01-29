@@ -10,7 +10,7 @@ MIN_UMID = 20
 MAX_UMID = 90
 
 
-def on_temperatura(N):
+def on_temperatura(N, tmin, tmax):
     """
     Simulazione sensore temperatura, da min a max gradi
     cifre decimali pari a N
@@ -19,7 +19,7 @@ def on_temperatura(N):
     return TEMP
 
 
-def on_umidita(N):
+def on_umidita(N, umin, umax):
     """
     Simulazione sensore umidità, da min a max percentuale di umidità
     cifre decimali pari a N

@@ -28,10 +28,6 @@ def load_config():
     return config
 
 
-SERVER_IP = "192.168.1.10"  # IP del PC server
-PORT = 42067
-
-
 def main():
     # load parameters
     params = load_config()
@@ -46,7 +42,7 @@ def main():
     if client_sock is None:
         raise Exception("Could not create the socket.")
 
-    client_sock.connect((SERVER_IP, PORT))
+    client_sock.connect((params["IPserver"], params["porta"]))
 
     # Get the TEMPO_ATTESA from GIOT
     response = client_sock.recv(1024)
@@ -56,7 +52,7 @@ def main():
     # Start the core loop
     while (True):
         # 1. Get the data from the sensors
-        temp = on_temperatura(3)
+        temp = on_temperatura(3, sensore.temperatura_min)
         humidity = on_umidita(3)
 
         telemetria = Telemetria_istantanea(temperatura=temp, umidita=humidity, rilevazione=None)
