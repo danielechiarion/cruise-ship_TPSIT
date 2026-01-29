@@ -30,6 +30,8 @@ def main():
     server.listen()
     print(f"Server listening on {host}:{port}...")
 
+    #crea thread per ogni connessione 
+    
     conn, addr = server.accept()
     print(f"Connection from {addr}")
 
