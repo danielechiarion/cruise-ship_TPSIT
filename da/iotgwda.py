@@ -7,6 +7,32 @@ from pathlib import Path
 
 import crypto  # modulo per cifratura simulata
 
+# Logger
+import logging
+from logging.handlers import TimedRotatingFileHandler
+# determino cartella e percorso dei file
+LOG_DIR = Path("logs")
+LOG_DIR.mkdir(exist_ok=True) # creo la cartella se non esistente
+LOG_FILE = LOG_DIR / "giot.log"
+# configurazione logger
+logger = logging.getLogger("GIOT_logger")
+logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
+# configuro handler in modo tale che crei un file diverso
+# per ogni giorno e che dopo N giorni (7) questi vengano eliminati
+# così è possibile vedere l'operatività di un dispositivo ogni singola giornata
+# senza evitare accumuli di log all'infinito
+handler = TimedRotatingFileHandler(
+    filename=LOG_FILE,
+    when="midnight", # cambio file a mezzanotte
+    interval=1, # intervallo di un giorno
+    backupCount=7, # tieni traccia degli ultimi sette log
+    encoding='utf-8'
+)
+# configurazione formatter per il logger
+formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+
 # Determina il percorso di riferimento come root della repository
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
@@ -44,6 +70,7 @@ def load_config():
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
 
     if not CONFIG_PATH.exists():
+        logger.error(f"Config file '{CONFIG_PATH}' non esiste.")
         raise FileNotFoundError(f"Config file '{CONFIG_PATH}' non esiste.")
     
     with open(CONFIG_PATH, "r") as file:
@@ -60,6 +87,7 @@ def load_config():
         RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
     except Exception as e:
+        logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
 
 
@@ -157,15 +185,20 @@ def handle_dc_connection(conn:socket, addr:tuple):
         # una volta terminata la connessione
         # indico quante rilevazioni sono state fatte per dispositivo
         print(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
+        logger.info(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
     except json.JSONDecodeError:
         print(f"[DA] Errore: JSON malformato da {addr}")
+        logger.error(f"[DA] Errore: JSON malformato da {addr}")
     except KeyError as e:
         print(f"[DA] Errore: Chiave mancante nel JSON: {e}")
+        logger.error(f"[DA] Errore: Chiave mancante nel JSON: {e}")
     except Exception as e:
         print(f"[DA] Errore con {addr}: {e}")
+        logger.error(f"[DA] Errore con {addr}: {e}")
     finally:
         conn.close()
         print(f"[DA] DC disconnesso: {addr}")
+        logger.warning(f"[DA] DC disconnesso: {addr}")
 
 def main():
     """Funzione principale"""
@@ -208,9 +241,11 @@ def main():
     except KeyboardInterrupt:
         thread_running = False
         print("\n[DA] CTRL+C ricevuto. Terminazione...")
+        logger.info("[DA] CTRL+C ricevuto. Terminazione...")
     finally:
         server.close()
         print("[DA] Server chiuso.")
+        logger.info("[DA] Server chiuso.")
 
 if __name__ == "__main__":
     main()

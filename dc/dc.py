@@ -10,9 +10,9 @@ from logging.handlers import TimedRotatingFileHandler
 # determino cartella e percorso dei file
 LOG_DIR = Path("logs")
 LOG_DIR.mkdir(exist_ok=True) # creo la cartella se non esistente
-LOG_FILE = LOG_DIR / "giot.log"
+LOG_FILE = LOG_DIR / "dc.log"
 # configurazione logger
-logger = logging.getLogger("GIOT_logger")
+logger = logging.getLogger("DC_logger")
 logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
 # configuro handler in modo tale che crei un file diverso
 # per ogni giorno e che dopo N giorni (7) questi vengano eliminati
