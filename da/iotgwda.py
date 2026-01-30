@@ -11,96 +11,111 @@ import crypto  # modulo per cifratura simulata
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from modules.Invio import Invio_DC  # per parsare i dati DC
+from modules.Invio import Invio_DC, Invio_DA  # per parsare i dati DC
+from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
+from modules.Telemetria import Telemetria_media
 
 # Percorsi file
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
 DATA_PATH = BASE_DIR / "iotdata.dbt"
 
-# Accumulatori per le medie
-temperatures = []  # lista di temperature ricevute
-humidities = []    # lista di umidità ricevute
-
-# Lock per evitare race condition quando più thread DC
-# aggiornano simultaneamente le liste temperatures e humidities
-accumulator_lock = threading.Lock()
-
-send_counter = 1  # contatore per invionumero
+# definizione costanti
+# (per certe variabili conterranno già dei valori di default
+# che potranno essere modificati al caricamento del file di configurazione)
+SERVER_ADDRESS = "127.0.0.1"
+SERVER_PORT = 8080
+TEMPO_RILEVAZIONE = 5 # secondi
+RILEVAZIONI_PER_INVIO = 5
+DA_DEVICE = Dispositivo_DA("GIOT")
+NUMERO_DECIMALI = 2
 
 def load_config():
-    """Carica la configurazione da parametri.conf"""
+    """Carica la configurazione da parametri.conf e le trasferisce
+    alle variabili globali"""
+
+    # importo le variabili globali per modificarle
+    global TEMPO_INVIO, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI
+    global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
+
     if not CONFIG_PATH.exists():
         raise FileNotFoundError(f"Config file '{CONFIG_PATH}' non esiste.")
     
     with open(CONFIG_PATH, "r") as file:
-        return json.load(file)
+        file_content = json.load(file)
 
-def save_to_file(data_criptato):
+    # estraggo i valori delle seguenti chiavi
+    # dal contenuto del file
+    try:
+        SERVER_ADDRESS = file_content['IP_SERVER']
+        SERVER_PORT = file_content['PORTA_SERVER']
+        TEMPO_RILEVAZIONE = file_content['TEMPO_RILEVAZIONE']
+        NUMERO_DECIMALI = file_content['N_DECIMALI']
+        # calcolo già ogni quante rilevazioni effettuare un invio
+        TEMPO_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
+        DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
+    except Exception as e:
+        raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
+
+
+def save_to_file(data_criptato:str):
     """Salva il dato cifrato nel file iotdata.dbt"""
     with open(DATA_PATH, "a") as file:
         file.write(data_criptato + "\n")
 
-def aggregate_and_send(config):
+def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:float, dc:Dispositivo_DC):
     """Calcola medie e invia alla IoTPlatform ogni TEMPO_INVIO minuti"""
-    global send_counter, temperatures, humidities
     
-    while True:
-        # Aspetta TEMPO_INVIO minuti (convertito in secondi)
-        time.sleep(config["TEMPO_INVIO"] * 60)
-        
-        with accumulator_lock:
-            if not temperatures:  # se non ci sono dati
-                continue
-            
-            # Calcola medie
-            n_decimali = config["N_DECIMALI"]
-            temp_avg = round(sum(temperatures) / len(temperatures), n_decimali)
-            hum_avg = round(sum(humidities) / len(humidities), n_decimali)
-            num_rilevazioni = len(temperatures)
-            
-            # Costruisco manualmente il JSON perchè il modulo del daniel non è compatibile con più dc,da discutere
-            dato_iot = {
-                "identita": config["IDENTITA_GIOT"],
-                "invionumero": send_counter,
-                "dataelaborazione": datetime.now().isoformat(),
-                "numero_rilevazioni": num_rilevazioni,
-                "media_temperatura": temp_avg,
-                "media_umidita": hum_avg
-            }
-            
-            # Converte in stringa JSON
-            dato_json = json.dumps(dato_iot)
-            
-            # Cifra il dato (simulazione)
-            dato_criptato = crypto.criptazione(dato_json)
-            
-            # Salva nel file (simula invio a IoTPlatform)
-            save_to_file(dato_criptato)
-            
-            # Stampa i dati inviati per debug
-            print(f"\n[DA] Invio #{send_counter} alla IoTPlatform:")
-            print(f"Rilevazioni: {num_rilevazioni}")
-            print(f"Medie: temp={temp_avg}, umid={hum_avg}")
-            print(f"Dato cifrato salvato in {DATA_PATH}\n")
-            
-            # Resetta gli accumulatori per il prossimo periodo
-            temperatures.clear()
-            humidities.clear()
-            send_counter += 1
+    global NUMERO_DECIMALI, RILEVAZIONI_PER_INVIO
+    global DA_DEVICE 
+    
+    # calcolo temperatura e umidita media e
+    # istanziazione oggetto telemetria
+    temperatura_media = round(somma_temperatura / RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI)
+    umidita_media = round(somma_umidita / RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI)
+    telemetria_media = Telemetria_media(temperatura_media, umidita_media)
 
-def handle_dc_connection(conn, addr, tempo_rilevazione):
-    """Gestisce una connessione da un DC"""
+    # istanziazione oggetto della classe per invio
+    dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
+    # Converte in stringa JSON
+    dato_json = json.dumps(dato_iot.to_json())
+    # Cifra il dato (simulazione)
+    dato_criptato = crypto.criptazione(dato_json)
+    
+    # Salva nel file (simula invio a IoTPlatform)
+    save_to_file(dato_criptato)
+    
+    # Stampa i dati inviati per debug
+    print(f"\n[DA] Invio #{numero_invio} alla IoTPlatform:")
+    print(f"Rilevazioni: {RILEVAZIONI_PER_INVIO}")
+    print(f"Medie: temp={temperatura_media}, umid={umidita_media}")
+    print(f"Dato cifrato salvato in {DATA_PATH}\n")
+
+
+def handle_dc_connection(conn:socket, addr:tuple):
+    """Gestisce una connessione con un DC per il raccoglimento dati"""
     print(f"[DA] Connessione accettata da DC: {addr}")
+
+    global TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
+
+    # inizializzazione variabili per il programma
+    somma_temperatura = 0.0
+    somma_umidita = 0.0
+    cont_rilevazioni = 0
+    cont_invii = 0
+    
     
     # Invia al DC il TEMPO_RILEVAZIONE
-    conn.sendall(str(tempo_rilevazione).encode())
+    conn.sendall(str(TEMPO_RILEVAZIONE).encode())
     
     try:
         while True:
             # Riceve dati dal DC
             data = conn.recv(4096)
             if not data:
-                break  # connessione chiusa
+                time.sleep(1)  # thread in pausa se nulla viene ricevuto
+
+            # conto rilevazioni
+            cont_rilevazioni += 1
             
             # Parsa il JSON ricevuto
             payload = json.loads(data.decode())
@@ -108,20 +123,25 @@ def handle_dc_connection(conn, addr, tempo_rilevazione):
             # Estrae temperatura e umidità dal payload
             try:
                 invio_dc = Invio_DC.from_json(payload)
-                temp = invio_dc.telemetria.temperatura
-                hum = invio_dc.telemetria.umidita
-            except:
+                somma_temperatura += invio_dc.telemetria.temperatura
+                somma_umidita += invio_dc.telemetria.umidita
+            except Exception:
                 # Fallback: estrazione manuale se Invio_DC.from_json non funziona
-                temp = payload["osservazione"]["temperatura"]
-                hum = payload["osservazione"]["umidita"]
-            
-            # Aggiunge agli accumulatori (protetto da lock)
-            with accumulator_lock:
-                temperatures.append(temp)
-                humidities.append(hum)
+                somma_temperatura += payload["osservazione"]["temperatura"]
+                somma_umidita += payload["osservazione"]["umidita"]
             
             # Stampa il dato ricevuto per debug
-            print(f"[DA] Ricevuto da {addr}: temp={temp:.2f}, hum={hum:.2f}")
+            print(f"[DA] Ricevuto da {addr}: temp={invio_dc.telemetria.temperatura:.2f}, hum={invio_dc.telemetria.umidita:.2f}")
+
+            # Se è arrivato il limite di rilevazioni per invio,
+            # procedere all'invio
+            if cont_rilevazioni == RILEVAZIONI_PER_INVIO:
+                cont_invii += 1 # aggiornamento contatore invio
+                aggregate_and_send(cont_invii, somma_temperatura, somma_umidita, invio_dc.dispositivo)
+                # azzeramento contatori per somma
+                somma_temperatura = 0
+                somma_umidita = 0
+
             
     except json.JSONDecodeError:
         print(f"[DA] Errore: JSON malformato da {addr}")
@@ -135,32 +155,22 @@ def handle_dc_connection(conn, addr, tempo_rilevazione):
 
 def main():
     """Funzione principale"""
-    # Carica configurazione
-    config = load_config()
-    
-    # Estrae parametri
-    host = config["IP_SERVER"]
-    port = config["PORTA_SERVER"]
-    tempo_rilevazione = config["TEMPO_RILEVAZIONE"]
-    
-    # Avvia thread per l'invio periodico
-    sender_thread = threading.Thread(
-        target=aggregate_and_send, 
-        args=(config,), 
-        daemon=True
-    )
-    sender_thread.start()
-    
+    load_config() # recupero dati di configurazione del server
+
+    # importazioni variabili globali una volta modificate
+    global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
+    global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, TEMPO_INVIO
+
     # Crea socket server
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    server.bind((host, port))
+    server.bind((SERVER_ADDRESS, SERVER_PORT))
     server.listen(5)  # massimo 5 connessioni in coda
     
-    print(f"[DA] Gateway IoT in ascolto su {host}:{port}")
-    print(f"[DA] TEMPO_RILEVAZIONE: {tempo_rilevazione}s")
-    print(f"[DA] TEMPO_INVIO: {config['TEMPO_INVIO']}min")
-    print(f"[DA] N_DECIMALI: {config['N_DECIMALI']}")
-    print(f"[DA] IDENTITA: {config['IDENTITA_GIOT']}")
+    print(f"[DA] Gateway IoT in ascolto su {SERVER_ADDRESS}:{SERVER_PORT}")
+    print(f"[DA] TEMPO_RILEVAZIONE: {TEMPO_RILEVAZIONE}s")
+    print(f"[DA] TEMPO_INVIO: {TEMPO_INVIO}min")
+    print(f"[DA] N_DECIMALI: {NUMERO_DECIMALI}")
+    print(f"[DA] IDENTITA: {DA_DEVICE.identita}")
     print("[DA] Premere CTRL+C per terminare\n")
     
     try:
@@ -171,7 +181,7 @@ def main():
             # Crea thread per gestire questa connessione
             client_thread = threading.Thread(
                 target=handle_dc_connection,
-                args=(conn, addr, tempo_rilevazione),
+                args=(conn, addr),
                 daemon=True
             )
             client_thread.start()
