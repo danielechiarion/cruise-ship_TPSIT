@@ -109,7 +109,7 @@ class Telemetria_istantanea(Telemetria):
         if not isinstance(object, dict):
             raise TypeError("'object' attribute must be a dictionairre for the conversion from JSON")
         
-        return Telemetria_istantanea(object['temperatura'], object['umidita'], object['rilevazione'])
+        return Telemetria_istantanea(object["temperatura"], object["umidita"], object["rilevazione"])
 
     @staticmethod
     def get_ID():
@@ -172,4 +172,4 @@ class Telemetria_media(Telemetria):
         if not isinstance(object, dict):
             raise TypeError("'object' attribute must be a dictionairre for the conversion from JSON")
         
-        return Telemetria_istantanea(object['temperatura'], object['umidita'], object['dataeora'])
+        return Telemetria_istantanea(object["temperatura"], object["umidita"], object["dataeora"])

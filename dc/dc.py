@@ -105,6 +105,7 @@ def main():
         logger.info(f"Create the message: {invio_dc.to_json()}")
 
         # 2.2. Send the message to the GIOT
+        client_sock.sendall(str(sys.getsizeof(invio_dc)).encode())
         client_sock.sendall(str(invio_dc.to_json()).encode())
 
         # 3. Sleep for TEMPO_ATTESA

@@ -63,7 +63,7 @@ class Dispositivo_DA(Dispositivo):
         if not isinstance(other, dict):
             raise TypeError("'object' must be a dictionnaire for the conversion from JSON")
         
-        return Dispositivo_DA(other['identita'])
+        return Dispositivo_DA(other["identita"])
 
     
 class Dispositivo_DC(Dispositivo):
@@ -99,4 +99,4 @@ class Dispositivo_DC(Dispositivo):
         if not isinstance(other, dict):
             raise TypeError("'object' must be a dictionnaire for the conversion from JSON")
         
-        return Dispositivo_DC(other['identita'], other['ponte'], other['cabina'])
+        return Dispositivo_DC(other["identita"], other["ponte"], other["cabina"])

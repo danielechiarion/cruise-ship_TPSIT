@@ -45,8 +45,8 @@ class Invio_DC:
 
         output = {} # dichiarazione dizionario
         # aggiunta chiavi-valori
-        output['sensore'] = self.sensore.to_json()
-        output['osservazione'] = self.telemetria.to_json()
+        output["sensore"] = self.sensore.to_json()
+        output["osservazione"] = self.telemetria.to_json()
         # concatenazione al dizionario creato di altri
         output.update(self.dispositivo.to_json())
 
@@ -119,13 +119,13 @@ class Invio_DA:
 
         output = {}
         # aggiunta chiavi e valori
-        output['invionumero'] = self.numero_invio
+        output["invionumero"] = self.numero_invio
         # concatenazioni altri dizionari
         output.update(self.telemetria.to_json())
         output.update(self.dispositivo_dc.to_json())
-        output['dispositivo_dc'] = output.pop('identita') # aggiornamento nome chiave
+        output["dispositivo_dc"] = output.pop("identita") # aggiornamento nome chiave
         output.update(self.dispositivo_da)
-        output['dispositivo_da'] = output.pop('identita')
+        output["dispositivo_da"] = output.pop("identita")
 
         return output
     
@@ -135,10 +135,10 @@ class Invio_DA:
         un'istanza della classe per l'invio dati da DA"""
 
         # ottenimento chiavi di misurazione
-        invio_numero = object.pop('invionumero')
-        dispositivo_da = Dispositivo_DA(object.pop('dispositivo_da'))
+        invio_numero = object.pop("invionumero")
+        dispositivo_da = Dispositivo_DA(object.pop("dispositivo_da"))
         # scelta chiavi da dizionario
-        chiavi_telemetria = ['temeperatura_m', 'umidita_m', 'dataeora']
+        chiavi_telemetria = ["temeperatura_m", "umidita_m", "dataeora"]
         telemetria_dict = {k:object.pop(k) for k in chiavi_telemetria if k in object}
 
         return Invio_DA(invio_numero, Dispositivo_DC.from_json(object), dispositivo_da, Telemetria_media.from_json(telemetria_dict))

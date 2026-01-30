@@ -60,10 +60,10 @@ class Sensore:
         if not isinstance(object, dict):
             raise TypeError("'object' must a be a dictionnaire to convert it from json")
         
-        return Sensore(object['nome'], 
-                       object['tmin'], 
-                       object['tmax'], 
-                       object['umin'], 
-                       object['umax'], 
-                       object['erroret'], 
-                       object['erroreu'])
+        return Sensore(object["nome"], 
+                       object["tmin"], 
+                       object["tmax"], 
+                       object["umin"], 
+                       object["umax"], 
+                       object["erroret"], 
+                       object["erroreu"])

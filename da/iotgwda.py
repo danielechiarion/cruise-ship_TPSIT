@@ -2,9 +2,9 @@ import socket
 import json
 import threading
 import time
-from datetime import datetime
 import sys
 from pathlib import Path
+
 import crypto  # modulo per cifratura simulata
 
 # Determina il percorso di riferimento come root della repository
@@ -17,7 +17,7 @@ from modules.Telemetria import Telemetria_media
 
 # Percorsi file
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
-DATA_PATH = BASE_DIR / "iotdata.dbt"
+DATA_PATH = BASE_DIR / "iotp" / "iotdata.dbt"
 
 # definizione costanti per le funzionalità di programma
 # (per certe variabili conterranno già dei valori di default
@@ -65,7 +65,11 @@ def load_config():
 
 def save_to_file(data_criptato:str):
     """Salva il dato cifrato nel file iotdata.dbt"""
-    with open(DATA_PATH, "a") as file:
+    global DATA_PATH
+    file_path = Path(DATA_PATH)
+    file_path.parent.mkdir(parents=True, exist_ok=True) # crea anche la cartella se non esiste
+
+    with file_path.open("a") as file:
         file.write(data_criptato + "\n")
 
 def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:float, dc:Dispositivo_DC):
@@ -117,7 +121,8 @@ def handle_dc_connection(conn:socket, addr:tuple):
     try:
         while thread_running:
             # Riceve dati dal DC
-            data = conn.recv(4096)
+            data_size = int(conn.recv(512).decode())
+            data = conn.recv(data_size)
             if not data:
                 time.sleep(1)  # thread in pausa se nulla viene ricevuto
 
@@ -148,8 +153,13 @@ def handle_dc_connection(conn:socket, addr:tuple):
                 # azzeramento contatori per somma
                 somma_temperatura = 0
                 somma_umidita = 0
-    except json.JSONDecodeError:
+
+        # una volta terminata la connessione
+        # indico quante rilevazioni sono state fatte per dispositivo
+        print(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
+    except json.JSONDecodeError as e:
         print(f"[DA] Errore: JSON malformato da {addr}")
+        print(e)
     except KeyError as e:
         print(f"[DA] Errore: Chiave mancante nel JSON: {e}")
     except Exception as e:
