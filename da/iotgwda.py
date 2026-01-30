@@ -19,7 +19,7 @@ from modules.Telemetria import Telemetria_media
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
 DATA_PATH = BASE_DIR / "iotdata.dbt"
 
-# definizione costanti
+# definizione costanti per le funzionalità di programma
 # (per certe variabili conterranno già dei valori di default
 # che potranno essere modificati al caricamento del file di configurazione)
 SERVER_ADDRESS = "127.0.0.1"
@@ -28,6 +28,12 @@ TEMPO_RILEVAZIONE = 5 # secondi
 RILEVAZIONI_PER_INVIO = 5
 DA_DEVICE = Dispositivo_DA("GIOT")
 NUMERO_DECIMALI = 2
+
+# definizione costanti per la gestione dei thread
+MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo può supportare
+
+# flag per l'esecuzione dei thread
+thread_running = True
 
 def load_config():
     """Carica la configurazione da parametri.conf e le trasferisce
@@ -96,6 +102,7 @@ def handle_dc_connection(conn:socket, addr:tuple):
     print(f"[DA] Connessione accettata da DC: {addr}")
 
     global TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
+    global thread_running
 
     # inizializzazione variabili per il programma
     somma_temperatura = 0.0
@@ -108,7 +115,7 @@ def handle_dc_connection(conn:socket, addr:tuple):
     conn.sendall(str(TEMPO_RILEVAZIONE).encode())
     
     try:
-        while True:
+        while thread_running:
             # Riceve dati dal DC
             data = conn.recv(4096)
             if not data:
@@ -141,8 +148,6 @@ def handle_dc_connection(conn:socket, addr:tuple):
                 # azzeramento contatori per somma
                 somma_temperatura = 0
                 somma_umidita = 0
-
-            
     except json.JSONDecodeError:
         print(f"[DA] Errore: JSON malformato da {addr}")
     except KeyError as e:
@@ -155,6 +160,9 @@ def handle_dc_connection(conn:socket, addr:tuple):
 
 def main():
     """Funzione principale"""
+    global MAX_THREAD # importazione variabile globale per numero massimo di thread
+    global thread_running
+
     load_config() # recupero dati di configurazione del server
 
     # importazioni variabili globali una volta modificate
@@ -179,14 +187,17 @@ def main():
             conn, addr = server.accept()
             
             # Crea thread per gestire questa connessione
-            client_thread = threading.Thread(
-                target=handle_dc_connection,
-                args=(conn, addr),
-                daemon=True
-            )
-            client_thread.start()
+            # controllando che non superi il numero massimo di thread stabilito
+            if threading.active_count() < MAX_THREAD:
+                client_thread = threading.Thread(
+                    target=handle_dc_connection,
+                    args=(conn, addr),
+                    daemon=False
+                )
+                client_thread.start()
             
     except KeyboardInterrupt:
+        thread_running = False
         print("\n[DA] CTRL+C ricevuto. Terminazione...")
     finally:
         server.close()
