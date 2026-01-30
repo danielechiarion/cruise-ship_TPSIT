@@ -40,7 +40,7 @@ def load_config():
     alle variabili globali"""
 
     # importo le variabili globali per modificarle
-    global TEMPO_INVIO, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI
+    global TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
 
     if not CONFIG_PATH.exists():
@@ -57,7 +57,7 @@ def load_config():
         TEMPO_RILEVAZIONE = file_content['TEMPO_RILEVAZIONE']
         NUMERO_DECIMALI = file_content['N_DECIMALI']
         # calcolo già ogni quante rilevazioni effettuare un invio
-        TEMPO_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
+        RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
     except Exception as e:
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
@@ -121,8 +121,7 @@ def handle_dc_connection(conn:socket, addr:tuple):
     try:
         while thread_running:
             # Riceve dati dal DC
-            data_size = int(conn.recv(512).decode())
-            data = conn.recv(data_size)
+            data = conn.recv(4096)
             if not data:
                 time.sleep(1)  # thread in pausa se nulla viene ricevuto
 
@@ -150,16 +149,16 @@ def handle_dc_connection(conn:socket, addr:tuple):
             if cont_rilevazioni == RILEVAZIONI_PER_INVIO:
                 cont_invii += 1 # aggiornamento contatore invio
                 aggregate_and_send(cont_invii, somma_temperatura, somma_umidita, invio_dc.dispositivo)
-                # azzeramento contatori per somma
+                # azzeramento contatori e somme
                 somma_temperatura = 0
                 somma_umidita = 0
+                cont_rilevazioni = 0
 
         # una volta terminata la connessione
         # indico quante rilevazioni sono state fatte per dispositivo
         print(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
-    except json.JSONDecodeError as e:
+    except json.JSONDecodeError:
         print(f"[DA] Errore: JSON malformato da {addr}")
-        print(e)
     except KeyError as e:
         print(f"[DA] Errore: Chiave mancante nel JSON: {e}")
     except Exception as e:
@@ -177,7 +176,7 @@ def main():
 
     # importazioni variabili globali una volta modificate
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
-    global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, TEMPO_INVIO
+    global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
 
     # Crea socket server
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -186,7 +185,7 @@ def main():
     
     print(f"[DA] Gateway IoT in ascolto su {SERVER_ADDRESS}:{SERVER_PORT}")
     print(f"[DA] TEMPO_RILEVAZIONE: {TEMPO_RILEVAZIONE}s")
-    print(f"[DA] TEMPO_INVIO: {TEMPO_INVIO}min")
+    print(f"[DA] RILEVAZIONI PER INVIO: {RILEVAZIONI_PER_INVIO}")
     print(f"[DA] N_DECIMALI: {NUMERO_DECIMALI}")
     print(f"[DA] IDENTITA: {DA_DEVICE.identita}")
     print("[DA] Premere CTRL+C per terminare\n")

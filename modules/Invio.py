@@ -61,7 +61,7 @@ class Invio_DC:
             raise TypeError("'object' must be a dictionary to convert from json")
 
         sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
-        telemetria_part = object.pop("telemetria")
+        telemetria_part = object.pop("osservazione")
 
         return Invio_DC(Sensore.from_json(sensore_part), 
                         Dispositivo_DC.from_json(object), 
@@ -124,7 +124,7 @@ class Invio_DA:
         output.update(self.telemetria.to_json())
         output.update(self.dispositivo_dc.to_json())
         output["dispositivo_dc"] = output.pop("identita") # aggiornamento nome chiave
-        output.update(self.dispositivo_da)
+        output.update(self.dispositivo_da.to_json())
         output["dispositivo_da"] = output.pop("identita")
 
         return output
