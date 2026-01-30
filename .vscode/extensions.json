@@ -1,6 +1,6 @@
 {
-  "recommendations": [
-    "editorconfig.editorconfig",
-    "davidanson.vscode-markdownlint"
-  ]
+    "recommendations": [
+        "editorconfig.editorconfig",
+        "davidanson.vscode-markdownlint"
+    ]
 }
