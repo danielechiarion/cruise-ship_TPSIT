@@ -93,8 +93,8 @@ def main():
     # Start the core loop
     while (True):
         # 1. Get the data from the sensors
-        temp = on_temperatura(3, sensore.temperatura_minima, sensore.temperatura_massima)
-        humidity = on_umidita(3, sensore.umidita_minima, sensore.umidita_massima)
+        temp = on_temperatura(sensore.pin ,3, sensore.temperatura_minima, sensore.temperatura_massima)
+        humidity = on_umidita(sensore.pin, 3, sensore.umidita_minima, sensore.umidita_massima)
 
         telemetria = Telemetria_istantanea(temperatura=temp, umidita=humidity, rilevazione=None)
         logger.info(f"Get telemetria: {telemetria.to_json()}")

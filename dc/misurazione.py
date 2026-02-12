@@ -1,28 +1,23 @@
-# Simulation
-# Temperature and Humidity Sensor Simulation
-import random
+# modulo misurazione iot per micropython
+from machine import Pin
+import dht
 
-
-MIN_TEMP = 10
-MAX_TEMP = 40
-
-MIN_UMID = 20
-MAX_UMID = 90
-
-
-def on_temperatura(N, tmin, tmax):
+def on_temperatura(pin, N, tmin, tmax):
     """
-    Simulazione sensore temperatura, da min a max gradi
-    cifre decimali pari a N
+    Metodo per la misurazione della temperatura su 
+    scheda con mycropython
     """
-    TEMP = round(random.uniform(MIN_TEMP, MAX_TEMP), N)
-    return TEMP
+
+    sensor = dht.DHT11(Pin(pin))
+    sensor.measure()
+    return sensor.temperature()
 
 
-def on_umidita(N, umin, umax):
+def on_umidita(pin, N, umin, umax):
     """
-    Simulazione sensore umidità, da min a max percentuale di umidità
-    cifre decimali pari a N
+    Metodo per la misurazione dell'umidità su 
+    scheda con mycropython
     """
-    UMID = round(random.uniform(MIN_UMID, MAX_UMID), N)
-    return UMID
+    sensor = dht.DHT11(Pin(pin))
+    sensor.measure()
+    return sensor.humidity()

@@ -3,6 +3,7 @@ class Sensore:
     relative configurazioni"""
 
     def __init__(self, nome:str, 
+                 pin:int|str,
                  temperatura_minima:float, 
                  temperatura_massima:float, 
                  umidita_minima:float, 
@@ -28,6 +29,8 @@ class Sensore:
             raise TypeError("'errore_temperatura' must be a float value")
         if not isinstance(errore_umidita, float):
             raise TypeError("'errore_umidita' must be a float value")
+        if not isinstance(pin, (int, str)):
+            raise TypeError("'pin' must be either an integer or a string value")
         
         # assegnazione valori
         self.nome = nome
@@ -37,6 +40,7 @@ class Sensore:
         self.umidita_massima = umidita_massima
         self.errore_umidita = errore_umidita
         self.errore_temperatura = errore_temperatura
+        self.pin = pin
 
     def to_json(self):
         """Metodo per la trasformazione di un oggetto Sensore
@@ -60,10 +64,23 @@ class Sensore:
         if not isinstance(object, dict):
             raise TypeError("'object' must a be a dictionnaire to convert it from json")
         
-        return Sensore(object["nome"], 
-                       object["tmin"], 
-                       object["tmax"], 
-                       object["umin"], 
-                       object["umax"], 
-                       object["erroret"], 
-                       object["erroreu"])
+        # controllo se è presente il PIN
+        # altrimenti lo setto su "undefined" se non è necessario
+        if not 'PIN' in object:
+            return Sensore(object["nome"], 
+                        "undefined".
+                        object["tmin"], 
+                        object["tmax"], 
+                        object["umin"], 
+                        object["umax"], 
+                        object["erroret"], 
+                        object["erroreu"])
+        else:
+            return Sensore(object["nome"], 
+                        object["PIN"],
+                        object["tmin"], 
+                        object["tmax"], 
+                        object["umin"], 
+                        object["umax"], 
+                        object["erroret"], 
+                        object["erroreu"])
