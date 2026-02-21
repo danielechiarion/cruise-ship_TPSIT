@@ -36,12 +36,14 @@ sys.path.insert(0, str(BASE_DIR))
 
 # Importo i moduli custom
 from misurazione import on_temperatura, on_umidita
+import wifipico # module to use wifi connection
 from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DC
 from modules.Invio import Invio_DC
 from modules.Telemetria import Telemetria_istantanea
 
-CONFIG_PATH: Path = BASE_DIR / "dc/configurazionedc.conf"
+CONFIG_PATH: Path = BASE_DIR / "dc/configurazionedc.json"
+SERVER_PATH: Path = BASE_DIR / "dc/da.json"
 
 def load_config():
     if not CONFIG_PATH.exists():
@@ -51,13 +53,16 @@ def load_config():
     # Read the file if it exists
     with open(str(CONFIG_PATH), "r") as file:
         config = json.load(file)
+        
+    with open(str(SERVER_PATH), "r") as file:
+        server = json.load(file)
 
-    return config
+    return config, server
 
 
 def main():
     # load parameters
-    params = load_config()
+    params, server = load_config()
 
     # Create the device and sensor objects
     dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"])
@@ -76,7 +81,7 @@ def main():
     incremental_number = 2
     for i in range(5):
         try: 
-            client_sock.connect((params["IPserver"], params["porta"]))
+            client_sock.connect((server["IP"], server["porta"]))
             break
         except TimeoutError:
             if i >= 4:
