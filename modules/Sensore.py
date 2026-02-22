@@ -68,7 +68,7 @@ class Sensore:
         # altrimenti lo setto su "undefined" se non è necessario
         if not 'PIN' in object:
             return Sensore(object["nome"], 
-                        "undefined".
+                        "undefined",
                         object["tmin"], 
                         object["tmax"], 
                         object["umin"], 

@@ -13,4 +13,8 @@
     "erroreu": 4.0
   },
   "identita": "DC001-01",
+  "cablaggio":{
+    "segnale": 0,
+    "gnd": 38
+  }
 }
