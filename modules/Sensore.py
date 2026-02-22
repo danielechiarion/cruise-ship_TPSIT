@@ -66,7 +66,7 @@ class Sensore:
         
         # controllo se è presente il PIN
         # altrimenti lo setto su "undefined" se non è necessario
-        if not 'PIN' in object:
+        if not 'cablaggio' in object:
             return Sensore(object["nome"], 
                         "undefined",
                         object["tmin"], 
@@ -77,7 +77,7 @@ class Sensore:
                         object["erroreu"])
         else:
             return Sensore(object["nome"], 
-                        object["PIN"],
+                        object["cablaggio"]["segnale"],
                         object["tmin"], 
                         object["tmax"], 
                         object["umin"], 
