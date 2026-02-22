@@ -3,17 +3,6 @@ import json
 from time import sleep
 import os, sys
 
-# Logger
-import logging
-# determino cartella e percorso dei file
-LOG_DIR = "logs"
-try:
-    os.mkdir(LOG_DIR)
-except OSError:
-    pass
-LOG_FILE = LOG_DIR + "/dc.log"
-
-
 # Importo i moduli custom
 sys.path.append("..") # aggiungo la directory superiore al path per importare i moduli
 print(sys.path)
@@ -21,13 +10,28 @@ from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DC
 from modules.Invio import Invio_DC
 from modules.Telemetria import Telemetria_istantanea
-from misurazione import on_temperatura, on_umidita
+from misurazione import on_temperatura, on_umidita # module to read data from the DHT11
 import wifipico # module to use wifi connection
+
+# Logger
+from syslib.Logger import Logger
+# determino cartella e percorso dei file
+LOG_DIR = "logs"
+try:
+    os.mkdir(LOG_DIR)
+except OSError:
+    pass
+LOG_FILE = LOG_DIR + "/dc.log"
+logger = Logger(LOG_FILE)
+
 
 CONFIG_PATH = "configurazionedc.json"
 SERVER_PATH = "da.json"
 
 def load_config():
+    """Funzione per caricare i parametri di configurazione del dispositivo
+    e delle risorse utili al funzionamento del programma"""
+
     if not CONFIG_PATH.exists():
         # TODO add log
         raise Exception("Config file doesn't exists. Try create the file and run the script again.")
@@ -43,6 +47,12 @@ def load_config():
 
 
 def main():
+    """Funzione principale del programma che gestisce
+    l'intero ciclo di vita di un dispositivo DC per la ricezione dati da sensori
+    e l'invio di questi ad un gateway GIOT"""
+
+    global logger
+
     # first connect the device to the wifi, 
     # otherwise it won't be possible to send the data to the GIOT
     wifi_connection = wifipico.main()
@@ -55,8 +65,8 @@ def main():
     # Create the device and sensor objects
     dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"])
     sensore = Sensore.from_json(params["sensore"])
-    # logger.info(f"Created dispositivo: {dispositivo}")
-    # logger.info(f"Created sensor: {sensore}")
+    logger.info(f"Created dispositivo: {dispositivo}")
+    logger.info(f"Created sensor: {sensore}")
 
     # Establish a connection with the GIOT
     client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -74,14 +84,13 @@ def main():
         except TimeoutError:
             if i >= 4:
                 raise TimeoutError("The server took to long to accept the connection.")
-            # logger.warning("Connection timeout, retrying in two seconds")
+            logger.warning("Connection timeout, retrying in two seconds")
             sleep(incremental_number**i)
 
     # Get the TEMPO_ATTESA from GIOT
     response = client_sock.recv(1024)
 
     TEMPO_ATTESA = float(response.decode())
-    # logger.info(f"Get TEMPO_ATTESA: {TEMPO_ATTESA}")
 
     # Start the core loop
     while (True):
@@ -90,12 +99,10 @@ def main():
         humidity = on_umidita(sensore.pin, 3, sensore.umidita_minima, sensore.umidita_massima)
 
         telemetria = Telemetria_istantanea(temperatura=temp, umidita=humidity, rilevazione=None)
-        # logger.info(f"Get telemetria: {telemetria.to_json()}")
 
         # 2. Send the data to the GIOT
         # 2.1. Create the instance of Invio_DC to prepare the message
         invio_dc = Invio_DC(sensore=sensore, dispositivo=dispositivo, telemetria=telemetria)
-        # logger.info(f"Create the message: {invio_dc.to_json()}")
 
         # 2.2. Send the message to the GIOT
         client_sock.sendall(json.dumps(invio_dc.to_json()).encode())
@@ -109,11 +116,11 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        # logger.error("User interrupted the program.")
+        logger.error("User interrupted the program.")
         pass
     except TimeoutError:
-        # logger.error("The server took to long to accept the connection.")
+        logger.error("The server took to long to accept the connection.")
         pass
     except Exception as e:
-        # logger.error(str(e))
+        logger.error(str(e))
         pass
