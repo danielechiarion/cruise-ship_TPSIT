@@ -43,6 +43,12 @@ def load_config():
 
 
 def main():
+    # first connect the device to the wifi, 
+    # otherwise it won't be possible to send the data to the GIOT
+    wifi_connection = wifipico.main()
+    if not wifi_connection[0]:
+        exit(1)
+
     # load parameters
     params, server = load_config()
 

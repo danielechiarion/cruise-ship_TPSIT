@@ -45,6 +45,9 @@ def Connessione_WiFi(time_out,s,p,pausa):
    -1 Link Fail
    -2 Link NoNet
    -3 Link BadAuth
+
+   La funzione ritorna lo stato di attività della connessione attraverso un booleano. 
+   In caso di errore ritorna anche il codice.
    """
    #
    wlan.connect(s,p)    # Connect to the specified wireless network --- wlan.disconnect()
@@ -66,7 +69,10 @@ def Connessione_WiFi(time_out,s,p,pausa):
         print(status)
         ip_assegnato = status[0]
         print("IP Pico: ", ip_assegnato)
-   return
+   
+   if wlan.status()==3 :
+       return True
+   return False, wlan.status()
 #
 def Errore_con_blink_led(num_blinks):
     led = machine.Pin('LED', machine.Pin.OUT)
@@ -138,9 +144,8 @@ def main():
     # wlan = network.WLAN(network.AP_IF) # Interfaccia mdalità AP per altri raspberry Pico W
     Powersaving('NO')                    # Abilitazione (NO) o disabilitazione (SI) powersaving mode
     Info_WiFi()
-    Connessione_WiFi(ATTESA,SSID,PASW,TEMPO_PAUSA)
+    return Connessione_WiFi(ATTESA,SSID,PASW,TEMPO_PAUSA)
     #
 
 if __name__ == "__main__":
     main()
-
