@@ -4,7 +4,6 @@
   "sensore": 
   {
     "nome": "DHT11",
-    "PIN": "GP2",
     "tmin": 0.0,
     "tmax": 50.0,
     "umin": 20.0,
