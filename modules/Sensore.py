@@ -57,30 +57,32 @@ class Sensore:
         }
     
     @staticmethod
-    def from_json(object:dict):
+    def from_json(device_definition:dict, device_pinout:dict = None):
         """Metodo per la conversione da oggetto json (dict)
         ad un'istanza della classe sensore"""
 
-        if not isinstance(object, dict):
-            raise TypeError("'object' must a be a dictionnaire to convert it from json")
+        if not isinstance(device_definition, dict):
+            raise TypeError("'device_definition' must a be a dictionnaire to convert it from json")
+        if device_pinout is not None and not isinstance(device_pinout, dict):
+            raise TypeError("'device_pinout' must a be a dictionnaire to convert it from json")
         
         # controllo se è presente il PIN
         # altrimenti lo setto su "undefined" se non è necessario
-        if not 'cablaggio' in object:
-            return Sensore(object["nome"], 
+        if device_pinout is not None and not 'cablaggio' in device_pinout:
+            return Sensore(device_definition["nome"], 
                         "undefined",
-                        object["tmin"], 
-                        object["tmax"], 
-                        object["umin"], 
-                        object["umax"], 
-                        object["erroret"], 
-                        object["erroreu"])
+                        device_definition["tmin"], 
+                        device_definition["tmax"], 
+                        device_definition["umin"], 
+                        device_definition["umax"], 
+                        device_definition["erroret"], 
+                        device_definition["erroreu"])
         else:
-            return Sensore(object["nome"], 
-                        object["cablaggio"]["segnale"],
-                        object["tmin"], 
-                        object["tmax"], 
-                        object["umin"], 
-                        object["umax"], 
-                        object["erroret"], 
-                        object["erroreu"])
+            return Sensore(device_definition["nome"], 
+                        device_pinout["segnale"],
+                        device_definition["tmin"], 
+                        device_definition["tmax"], 
+                        device_definition["umin"], 
+                        device_definition["umax"], 
+                        device_definition["erroret"], 
+                        device_definition["erroreu"])

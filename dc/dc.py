@@ -66,7 +66,7 @@ def main():
 
     # Create the device and sensor objects
     dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"])
-    sensore = Sensore.from_json(params["sensore"])
+    sensore = Sensore.from_json(params["sensore"], params['cablaggio'])
     logger.info(f"Created dispositivo: {dispositivo}")
     logger.info(f"Created sensor: {sensore}")
 
