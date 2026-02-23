@@ -5,7 +5,7 @@ import os, sys
 
 # Importo i moduli custom
 sys.path.append("..") # aggiungo la directory superiore al path per importare i moduli
-print(sys.path)
+
 from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DC
 from modules.Invio import Invio_DC
@@ -24,7 +24,8 @@ except OSError:
 LOG_FILE = LOG_DIR + "/dc.log"
 logger = Logger(LOG_FILE)
 
-
+# inserimento percorsi per i dati di configurazione
+# utili al programma
 CONFIG_PATH = "configurazionedc.json"
 SERVER_PATH = "da.json"
 
@@ -55,8 +56,9 @@ def main():
 
     # first connect the device to the wifi, 
     # otherwise it won't be possible to send the data to the GIOT
-    wifi_connection = wifipico.main()
-    if not wifi_connection[0]:
+    wifi_response, wifi_status = wifipico.main()
+    if not wifi_response:
+        logger.warning(f"Wifi connection failed with exit status {wifi_status}")
         exit(1)
 
     # load parameters
