@@ -1,43 +1,85 @@
-import abc # libreria per classi astratte
+import sys
 
-class Dispositivo(abc.ABC):
-    """Classe per la gestione di un dispositivo"""
+# se il dispositivo contiene micropython
+# non è possibile utilizzare le classi astratte
+if sys.implementation.name != "micropython":
+    import abc # libreria per classi astratte
 
-    def __init__(self, identita:str):
-        """Costruttore di un dispositivo che per ora
-        necessita solo dell'identità"""
+    class Dispositivo(abc.ABC):
+        """Classe per la gestione di un dispositivo"""
 
-        # controllo se i tipi sono corretti
-        if not isinstance(identita, str):
-            raise TypeError("'identita' attribute must be a string")
+        def __init__(self, identita:str):
+            """Costruttore di un dispositivo che per ora
+            necessita solo dell'identità"""
+
+            # controllo se i tipi sono corretti
+            if not isinstance(identita, str):
+                raise TypeError("'identita' attribute must be a string")
+            
+            # assegnazione attributi
+            self.identita = identita
+
+        def __eq__(self, other:"Dispositivo"):
+            """Metodo equals per il confronto tra dispositivi con l'identità"""
+
+            # se other non è istanza della return false
+            if not isinstance(other, Dispositivo):
+                return False
+            
+            return self.identita == other.identita
         
-        # assegnazione attributi
-        self.identita = identita
-
-    def __eq__(self, other:"Dispositivo"):
-        """Metodo equals per il confronto tra dispositivi con l'identità"""
-
-        # se other non è istanza della return false
-        if not isinstance(other, Dispositivo):
-            return False
+        def __hash__(self):
+            """Metodo hash per l'istanza"""
+            return hash(self.identita)
         
-        return self.identita == other.identita
-    
-    def __hash__(self):
-        """Metodo hash per l'istanza"""
-        return hash(self.identita)
-    
-    @abc.abstractmethod
-    def to_json(self):
-        """Metodo per la conversione di un dispositivo ad un oggetto JSON, 
-        quindi ad un dizionario"""
-        pass
+        @abc.abstractmethod
+        def to_json(self):
+            """Metodo per la conversione di un dispositivo ad un oggetto JSON, 
+            quindi ad un dizionario"""
+            pass
 
-    @staticmethod
-    @abc.abstractmethod
-    def from_json(object:dict):
-        """Metodo per la conversione da un oggetto JSON ad un dispositivo"""
-        pass
+        @staticmethod
+        @abc.abstractmethod
+        def from_json(object:dict):
+            """Metodo per la conversione da un oggetto JSON ad un dispositivo"""
+            pass
+else:
+    class Dispositivo():
+        """Classe per la gestione di un dispositivo"""
+
+        def __init__(self, identita:str):
+            """Costruttore di un dispositivo che per ora
+            necessita solo dell'identità"""
+
+            # controllo se i tipi sono corretti
+            if not isinstance(identita, str):
+                raise TypeError("'identita' attribute must be a string")
+            
+            # assegnazione attributi
+            self.identita = identita
+
+        def __eq__(self, other:"Dispositivo"):
+            """Metodo equals per il confronto tra dispositivi con l'identità"""
+
+            # se other non è istanza della return false
+            if not isinstance(other, Dispositivo):
+                return False
+            
+            return self.identita == other.identita
+        
+        def __hash__(self):
+            """Metodo hash per l'istanza"""
+            return hash(self.identita)
+        
+        def to_json(self):
+            """Metodo per la conversione di un dispositivo ad un oggetto JSON, 
+            quindi ad un dizionario"""
+            raise NotImplementedError('Method to_json of Dispositivo class needs to be implemented')
+
+        @staticmethod
+        def from_json(object:dict):
+            """Metodo per la conversione da un oggetto JSON ad un dispositivo"""
+            raise NotImplementedError('Method from_json of Dispositivo class needs to be implemented')
 
 
 class Dispositivo_DA(Dispositivo):
