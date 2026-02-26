@@ -10,8 +10,8 @@ from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DC
 from modules.Invio import Invio_DC
 from modules.Telemetria import Telemetria_istantanea
-from misurazione import on_temperatura, on_umidita # module to read data from the DHT11
-import wifipico # module to use wifi connection
+from dc.misurazione import on_temperatura, on_umidita # module to read data from the DHT11
+import dc.wifipico
 
 # Logger
 from syslib.Logger import Logger
@@ -26,15 +26,17 @@ logger = Logger(LOG_FILE)
 
 # inserimento percorsi per i dati di configurazione
 # utili al programma
-CONFIG_PATH = "configurazionedc.json"
-SERVER_PATH = "da.json"
+CONFIG_PATH = "dc/configurazionedc.json"
+SERVER_PATH = "dc/da.json"
 
 def load_config():
     """Funzione per caricare i parametri di configurazione del dispositivo
     e delle risorse utili al funzionamento del programma"""
 
-    if not CONFIG_PATH.exists():
-        # TODO add log
+    try:
+        os.stat(CONFIG_PATH)
+    except OSError:
+        logger.error("Config file doesn't exists. Try create the file and run the script again")
         raise Exception("Config file doesn't exists. Try create the file and run the script again.")
 
     # Read the file if it exists
@@ -56,9 +58,9 @@ def main():
 
     # first connect the device to the wifi, 
     # otherwise it won't be possible to send the data to the GIOT
-    wifi_response, wifi_status = wifipico.main()
+    wifi_response, wifi_status = dc.wifipico.main()
     if not wifi_response:
-        logger.warning(f"Wifi connection failed with exit status {wifi_status}")
+        #logger.warning(f"Wifi connection failed with exit status {wifi_status}")
         exit(1)
 
     # load parameters
@@ -70,22 +72,22 @@ def main():
     logger.info(f"Created dispositivo: {dispositivo}")
     logger.info(f"Created sensor: {sensore}")
 
-    # Establish a connection with the GIOT
-    client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-    if client_sock is None:
-        raise Exception("Could not create the socket.")
-
     # Try to connect to the server with a timeout mechanism
     # Every time the connection fails the time increase exponentially
     incremental_number = 2
     for i in range(5):
-        try: 
+        try:
+            # Establish a connection with the GIOT
+            client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            if client_sock is None:
+                raise Exception("Could not create the socket.")
+            
             client_sock.connect((server["IP"], server["porta"]))
             break
-        except TimeoutError:
+        except Exception as e:
             if i >= 4:
-                raise TimeoutError("The server took to long to accept the connection.")
+                raise Exception(e)
             logger.warning("Connection timeout, retrying in two seconds")
             sleep(incremental_number**i)
 
@@ -120,9 +122,7 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logger.error("User interrupted the program.")
         pass
-    except TimeoutError:
-        logger.error("The server took to long to accept the connection.")
-        pass
     except Exception as e:
+        print(e)
         logger.error(str(e))
         pass
