@@ -19,9 +19,11 @@ class Logger:
         self.__path = file_path # salva il percorso
 
         # se il file non esiste viene creato
-        if not os.path.exists(self.__path):
-            with open(self.__path, "w") as file:
-                pass # just create the file
+        try:
+            os.stat(file_path)
+        except OSError:
+            with open(file_path, "w") as file:
+                pass
             
         # inizio del counter in millisecondi se non è stato già avviato
         if Logger.__START_MILLIS is None:
