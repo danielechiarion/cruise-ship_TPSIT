@@ -10,16 +10,17 @@ import network
 import ubinascii              # Conversions between binary data and various encodings of it in ASCII form
 import machine                # Funzioni relative all'HW utilizzato
 import time
+import json
 #
 def Parametri_WiFi():
     import json
-    with open('wifipico.json', 'r') as file:
+    with open('dc/wifipico.json', 'r') as file:
         credenziali = json.load(file)
         ssid = credenziali["ssid"]
         pasw = credenziali["pw"]
     return ssid,pasw
 #
-def Powersaving(scelta):
+def Powersaving(wlan, scelta):
     """
     Per impostazione predefinita, il chip wireless attiva la modalità di risparmio energetico
     quando è inattivo, il che potrebbe renderlo meno reattivo.
@@ -32,7 +33,7 @@ def Powersaving(scelta):
         pass 
     return
 #
-def Connessione_WiFi(time_out,s,p,pausa):
+def Connessione_WiFi(time_out,s,p,pausa, wlan):
    """
    Connessione alla rete WiFi di nome s con password p,
    con un numero di tentativi pari a time_out e pausa
@@ -71,7 +72,7 @@ def Connessione_WiFi(time_out,s,p,pausa):
         print("IP Pico: ", ip_assegnato)
    
    if wlan.status()==3 :
-       return True
+       return True, ""
    return False, wlan.status()
 #
 def Errore_con_blink_led(num_blinks):
@@ -83,7 +84,7 @@ def Errore_con_blink_led(num_blinks):
         time.sleep(.2)
     return
 #
-def Info_WiFi():
+def Info_WiFi(wlan):
     """
     Visualizza parametri scheda WiFi
     #
@@ -142,9 +143,9 @@ def main():
     wlan = network.WLAN(network.STA_IF)  # Interfaccia modalità stazione per connessione a un AP
     wlan.active(True)                    # Attiva interfaccia WiFi
     # wlan = network.WLAN(network.AP_IF) # Interfaccia mdalità AP per altri raspberry Pico W
-    Powersaving('NO')                    # Abilitazione (NO) o disabilitazione (SI) powersaving mode
-    Info_WiFi()
-    return Connessione_WiFi(ATTESA,SSID,PASW,TEMPO_PAUSA)
+    Powersaving(wlan, 'NO')                    # Abilitazione (NO) o disabilitazione (SI) powersaving mode
+    Info_WiFi(wlan)
+    return Connessione_WiFi(ATTESA,SSID,PASW,TEMPO_PAUSA, wlan)
     #
 
 if __name__ == "__main__":
