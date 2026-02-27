@@ -34,46 +34,46 @@ def Powersaving(wlan, scelta):
     return
 #
 def Connessione_WiFi(time_out,s,p,pausa, wlan):
-   """
-   Connessione alla rete WiFi di nome s con password p,
-   con un numero di tentativi pari a time_out e pausa
-   pari a pausa con controllo stato ed errore diverso da 3
-   Errori e significato:
-   0  Link Down
-   1  Link Join
-   2  Link NoIp
-   3  Link Up
-   -1 Link Fail
-   -2 Link NoNet
-   -3 Link BadAuth
+    """
+    Connessione alla rete WiFi di nome s con password p,
+    con un numero di tentativi pari a time_out e pausa
+    pari a pausa con controllo stato ed errore diverso da 3
+    Errori e significato:
+    0  Link Down
+    1  Link Join
+    2  Link NoIp
+    3  Link Up
+    -1 Link Fail
+    -2 Link NoNet
+    -3 Link BadAuth
 
-   La funzione ritorna lo stato di attività della connessione attraverso un booleano. 
-   In caso di errore ritorna anche il codice.
-   """
-   #
-   wlan.connect(s,p)    # Connect to the specified wireless network --- wlan.disconnect()
-   # Attessa connessione o fallimento
-   print ("Tentativi (attesa): ", time_out)
-   while time_out > 0:
-       if wlan.status() < 0 or wlan.status() >= 3:
-           break
-       time_out = time_out - 1
-       print("Tentativo connessione")
-       time.sleep(pausa)
-   # Gestione errore
-   if wlan.status() != 3:
+    La funzione ritorna lo stato di attività della connessione attraverso un booleano. 
+    In caso di errore ritorna anche il codice.
+    """
+    #
+    wlan.connect(s,p)    # Connect to the specified wireless network --- wlan.disconnect()
+    # Attessa connessione o fallimento
+    print ("Tentativi (attesa): ", time_out)
+    while time_out > 0:
+        if wlan.status() < 0 or wlan.status() >= 3:
+            break
+        time_out = time_out - 1
+        print("Tentativo connessione")
+        time.sleep(pausa)
+    # Gestione errore
+    if wlan.status() != 3:
         while True:
             Errore_con_blink_led(wlan.status())
-   else:
+    else:
         print('Connessione riuscita')
         status = wlan.ifconfig()
         print(status)
         ip_assegnato = status[0]
         print("IP Pico: ", ip_assegnato)
-   
-   if wlan.status()==3 :
-       return True, ""
-   return False, wlan.status()
+    
+    if wlan.status()==3 :
+        return True, ""
+    return False, wlan.status()
 #
 def Errore_con_blink_led(num_blinks):
     led = machine.Pin('LED', machine.Pin.OUT)
@@ -104,15 +104,15 @@ def Info_WiFi(wlan):
     print("Scansione")
     """
     There are five values for security:
-        0 – open
-        1 – WEP
-        2 – WPA-PSK
-        3 – WPA2-PSK
-        4 – WPA/WPA2-PSK
+        0 - open
+        1 - WEP
+        2 - WPA-PSK
+        3 - WPA2-PSK
+        4 - WPA/WPA2-PSK
 
     and two for hidden:
-        0 – visible
-        1 – hidden
+        0 - visible
+        1 - hidden
     """
     print("(ssid, bssid, channel, RSSI, security, hidden)")
     """

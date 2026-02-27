@@ -40,6 +40,7 @@ sys.path.insert(0, str(BASE_DIR))
 from modules.Invio import Invio_DC, Invio_DA  # per parsare i dati DC
 from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
 from modules.Telemetria import Telemetria_media
+from syslib.ClientConnection import ClientConnection
 
 # Percorsi file
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
@@ -129,7 +130,7 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     print(f"Dato cifrato salvato in {DATA_PATH}\n")
 
 
-def handle_dc_connection(conn:socket, addr:tuple):
+def handle_dc_connection(conn:socket.socket, addr:tuple):
     """Gestisce una connessione con un DC per il raccoglimento dati"""
     print(f"[DA] Connessione accettata da DC: {addr}")
 
@@ -210,6 +211,8 @@ def main():
     # importazioni variabili globali una volta modificate
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
     global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
+    
+    open_threads: list[ClientConnection] = []
 
     # Crea socket server
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -230,14 +233,23 @@ def main():
             
             # Crea thread per gestire questa connessione
             # controllando che non superi il numero massimo di thread stabilito
+            print(f"Active count: {threading.active_count()}")
             if threading.active_count() < MAX_THREAD:
-                client_thread = threading.Thread(
-                    target=handle_dc_connection,
-                    args=(conn, addr),
-                    daemon=False
+                # client_thread = threading.Thread(
+                #     target=handle_dc_connection,
+                #     args=(conn, addr),
+                #     daemon=False
+                # )
+                # client_thread.start()
+                new_client_connection = ClientConnection(
+                    logger=logger,
+                    conn=conn,
+                    addr=addr,
+                    tempo_rilevazione=TEMPO_RILEVAZIONE,
+                    rilevazioni_per_invio=RILEVAZIONI_PER_INVIO,
+                    aggregate_and_send=aggregate_and_send
                 )
-                client_thread.start()
-            
+                open_threads.append(new_client_connection)
     except KeyboardInterrupt:
         thread_running = False
         print("\n[DA] CTRL+C ricevuto. Terminazione...")
