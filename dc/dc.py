@@ -3,6 +3,9 @@ import json
 from time import sleep
 import os, sys
 
+from machine import Pin
+import time
+
 # Importo i moduli custom
 sys.path.append("..") # aggiungo la directory superiore al path per importare i moduli
 
@@ -48,6 +51,17 @@ def load_config():
 
     return config, server
 
+def sever_connection_blink():
+    """Funzione per eseguire il blink per indicare la connessione
+    con il server.
+    In questo caso fa tre blink ogni comunicazione"""
+    led = Pin("LED", Pin.OUT)
+    
+    for i in range(3):
+        led.on()
+        time.sleep(.2)
+        led.off()
+        time.sleep(.2)
 
 def main():
     """Funzione principale del programma che gestisce
@@ -60,7 +74,7 @@ def main():
     # otherwise it won't be possible to send the data to the GIOT
     wifi_response, wifi_status = dc.wifipico.main()
     if not wifi_response:
-        #logger.warning(f"Wifi connection failed with exit status {wifi_status}")
+        logger.warning(f"Wifi connection failed with exit status {wifi_status}")
         exit(1)
 
     # load parameters
@@ -110,6 +124,7 @@ def main():
 
         # 2.2. Send the message to the GIOT
         client_sock.sendall(json.dumps(invio_dc.to_json()).encode())
+        server_connection_blink()
 
         # 3. Sleep for TEMPO_ATTESA
         sleep(TEMPO_ATTESA)
