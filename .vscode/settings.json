@@ -4,9 +4,12 @@
     "erroret",
     "erroreu",
     "GIOT",
+    "MILLIS",
+    "syslib",
     "tmax",
     "tmin",
     "umax",
-    "umin"
+    "umin",
+    "wifipico"
   ]
 }

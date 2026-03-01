@@ -5,16 +5,16 @@
 #
 # Script: picowifi.py
 #
-import rp2                    # Funzioni e classi specifiche per RP2040 - Raspberry Pi Pico
-import network
-import ubinascii              # Conversions between binary data and various encodings of it in ASCII form
-import machine                # Funzioni relative all'HW utilizzato
+# import rp2                    # Funzioni e classi specifiche per RP2040 - Raspberry Pi Pico
+# import network
+# import ubinascii              # Conversions between binary data and various encodings of it in ASCII form
+# import machine                # Funzioni relative all'HW utilizzato
 import time
 import json
 #
 def Parametri_WiFi():
     import json
-    with open('dc/wifipico.json', 'r') as file:
+    with open('wifipico.json', 'r') as file:
         credenziali = json.load(file)
         ssid = credenziali["ssid"]
         pasw = credenziali["pw"]
@@ -139,7 +139,7 @@ def main():
     SSID,PASW = Parametri_WiFi()
     #
     # Configurazione connessione WiFi
-    rp2.country('IT')                    # Disponibili i canali wifi Italia per evitare possibili errori
+    rp2.country('IT')           # Disponibili i canali wifi Italia per evitare possibili errori
     wlan = network.WLAN(network.STA_IF)  # Interfaccia modalità stazione per connessione a un AP
     wlan.active(True)                    # Attiva interfaccia WiFi
     # wlan = network.WLAN(network.AP_IF) # Interfaccia mdalità AP per altri raspberry Pico W

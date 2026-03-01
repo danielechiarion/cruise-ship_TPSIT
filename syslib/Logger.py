@@ -27,7 +27,7 @@ class Logger:
             
         # inizio del counter in millisecondi se non è stato già avviato
         if Logger.__START_MILLIS is None:
-            Logger.__START_MILLIS = time.ticks_ms()
+            Logger.__START_MILLIS = time.time() / 1000
 
     @property
     def path(self):
@@ -41,7 +41,11 @@ class Logger:
         try:
             # calcolo del tempo trascorso in millisecondi dell'inizio del programma
             # e poi creazione del messaggio formattato da salvare
-            datetime = time.ticks_diff(time.ticks_ms(), Logger.__START_MILLIS)
+            if Logger.__START_MILLIS != None:
+                datetime = time.time() / 1000 - Logger.__START_MILLIS
+            else:
+                raise Exception("Logger.__START_MILLIS is None")
+            
             log_message = f"[{datetime} ms]\t[{level.upper()}]\t{message}\n"
 
             # scrittura del messaggio nel file di log

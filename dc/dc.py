@@ -2,16 +2,24 @@ import socket
 import json
 from time import sleep
 import os, sys
+from pathlib import Path
+# # Importo i moduli custom
+# sys.path.append("..") # aggiungo la directory superiore al path per importare i moduli
 
-# Importo i moduli custom
-sys.path.append("..") # aggiungo la directory superiore al path per importare i moduli
+# Get the base dir
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+print(f"{BASE_DIR=}")
 
 from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DC
 from modules.Invio import Invio_DC
 from modules.Telemetria import Telemetria_istantanea
-from dc.misurazione import on_temperatura, on_umidita # module to read data from the DHT11
-import dc.wifipico
+# from misurazione import on_temperatura, on_umidita # module to read data from the DHT11
+from misurazione_pc import on_temperatura, on_umidita
+print("1")
+import wifipico
+print("2")
 
 # Logger
 from syslib.Logger import Logger
@@ -58,7 +66,7 @@ def main():
 
     # first connect the device to the wifi, 
     # otherwise it won't be possible to send the data to the GIOT
-    wifi_response, wifi_status = dc.wifipico.main()
+    wifi_response, wifi_status = wifipico.main()
     if not wifi_response:
         #logger.warning(f"Wifi connection failed with exit status {wifi_status}")
         exit(1)
