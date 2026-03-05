@@ -10,7 +10,7 @@ def on_temperatura(pin, N, tmin, tmax):
 
     sensor = dht.DHT11(Pin(pin))
     sensor.measure()
-    return sensor.temperature()
+    return float(sensor.temperature())
 
 
 def on_umidita(pin, N, umin, umax):
@@ -20,4 +20,4 @@ def on_umidita(pin, N, umin, umax):
     """
     sensor = dht.DHT11(Pin(pin))
     sensor.measure()
-    return sensor.humidity()
+    return float(sensor.humidity())
