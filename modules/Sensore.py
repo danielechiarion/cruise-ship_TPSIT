@@ -68,7 +68,7 @@ class Sensore:
         
         # controllo se è presente il PIN
         # altrimenti lo setto su "undefined" se non è necessario
-        if device_pinout is not None and not 'segnale' in device_pinout:
+        if device_pinout is None or not 'segnale' in device_pinout:
             return Sensore(device_definition["nome"], 
                         "undefined",
                         device_definition["tmin"], 
