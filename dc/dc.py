@@ -51,7 +51,7 @@ def load_config():
 
     return config, server
 
-def sever_connection_blink():
+def server_connection_blink():
     """Funzione per eseguire il blink per indicare la connessione
     con il server.
     In questo caso fa tre blink ogni comunicazione"""
