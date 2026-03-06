@@ -2,75 +2,74 @@ import sys
 from modules.Sensore import Sensore
 from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
 
-if sys.implementation.name == "micropython":
-    from modules.Telemetria import Telemetria_istantanea
+from modules.Telemetria import Telemetria_istantanea
 
-    class Invio_DC:
-        """Classe che si occupa della gestione di dati che vengono inviati
-        dal dispositivo di gestione sensori (DC), preoccupandosi della correttezza
-        dei dati e la loro conversione per l'invio attraverso socket"""
+class Invio_DC:
+    """Classe che si occupa della gestione di dati che vengono inviati
+    dal dispositivo di gestione sensori (DC), preoccupandosi della correttezza
+    dei dati e la loro conversione per l'invio attraverso socket"""
 
-        def __init__(self, sensore:Sensore, dispositivo:Dispositivo_DC, telemetria:Telemetria_istantanea):
-            """Costruttore che importa altri oggetti definiti
-            dallo sviluppatore. L'insieme di questi dati sarà poi essenziale per l'invio
-            di informazioni"""
+    def __init__(self, sensore:Sensore, dispositivo:Dispositivo_DC, telemetria:Telemetria_istantanea):
+        """Costruttore che importa altri oggetti definiti
+        dallo sviluppatore. L'insieme di questi dati sarà poi essenziale per l'invio
+        di informazioni"""
 
-            # controllo dei tipi di dato
-            if not isinstance(sensore, Sensore):
-                raise TypeError("'sensore' must be an instance of Sensore")
-            if not isinstance(dispositivo, Dispositivo_DC):
-                raise TypeError("'dispositivo' must be an instance of Dispositivo_DC")
-            if not isinstance(telemetria, Telemetria_istantanea):
-                raise TypeError("'telemetria' must be an instance of Telemetria_istantanea")
-            
-            # assegnazione dei dati
-            self.sensore = sensore
-            self.dispositivo = dispositivo
-            self.telemetria = telemetria
-
-        def __eq__(self, other:"Invio_DC"):
-            """Metodo per identificare la presenza di cloni dell'invio
-            basati sullo stesso dispositivo e sullo stesso ID di rilevazione"""
-            
-            if not isinstance(other, Invio_DC):
-                return False
-            
-            return self.dispositivo.__eq__(other.dispositivo) and self.telemetria.__eq__(other.telemetria)
+        # controllo dei tipi di dato
+        if not isinstance(sensore, Sensore):
+            raise TypeError("'sensore' must be an instance of Sensore")
+        if not isinstance(dispositivo, Dispositivo_DC):
+            raise TypeError("'dispositivo' must be an instance of Dispositivo_DC")
+        if not isinstance(telemetria, Telemetria_istantanea):
+            raise TypeError("'telemetria' must be an instance of Telemetria_istantanea")
         
-        def __hash__(self):
-            """Metodo per generare un hash basato sugli attributi
-            che vengono utilizzati anche nella verifica dell'equals"""
-            return hash(self.dispositivo.__hash__(), self.telemetria.__hash__())
+        # assegnazione dei dati
+        self.sensore = sensore
+        self.dispositivo = dispositivo
+        self.telemetria = telemetria
+
+    def __eq__(self, other:"Invio_DC"):
+        """Metodo per identificare la presenza di cloni dell'invio
+        basati sullo stesso dispositivo e sullo stesso ID di rilevazione"""
         
-        def to_json(self):
-            """Metodo per la conversione da un'oggetto invio ad un oggetto json (dict)
-            utile per l'invio mediante socket o per il salvataggio su file"""
-
-            output = {} # dichiarazione dizionario
-            # aggiunta chiavi-valori
-            output["sensore"] = self.sensore.to_json()
-            output["osservazione"] = self.telemetria.to_json()
-            # concatenazione al dizionario creato di altri
-            output.update(self.dispositivo.to_json())
-
-            return output
+        if not isinstance(other, Invio_DC):
+            return False
         
-        @staticmethod
-        def from_json(object:dict):
-            """Metodo per la conversione di un oggetto json (dict)
-            in un'istanza della classe di invio"""
-
-            if not isinstance(object, dict):
-                raise TypeError("'object' must be a dictionary to convert from json")
-
-            sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
-            telemetria_part = object.pop("osservazione")
-
-            return Invio_DC(Sensore.from_json(sensore_part), 
-                            Dispositivo_DC.from_json(object), 
-                            Telemetria_istantanea.from_json(telemetria_part))
+        return self.dispositivo.__eq__(other.dispositivo) and self.telemetria.__eq__(other.telemetria)
     
-else:
+    def __hash__(self):
+        """Metodo per generare un hash basato sugli attributi
+        che vengono utilizzati anche nella verifica dell'equals"""
+        return hash(self.dispositivo.__hash__(), self.telemetria.__hash__())
+    
+    def to_json(self):
+        """Metodo per la conversione da un'oggetto invio ad un oggetto json (dict)
+        utile per l'invio mediante socket o per il salvataggio su file"""
+
+        output = {} # dichiarazione dizionario
+        # aggiunta chiavi-valori
+        output["sensore"] = self.sensore.to_json()
+        output["osservazione"] = self.telemetria.to_json()
+        # concatenazione al dizionario creato di altri
+        output.update(self.dispositivo.to_json())
+
+        return output
+    
+    @staticmethod
+    def from_json(object:dict):
+        """Metodo per la conversione di un oggetto json (dict)
+        in un'istanza della classe di invio"""
+
+        if not isinstance(object, dict):
+            raise TypeError("'object' must be a dictionary to convert from json")
+
+        sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
+        telemetria_part = object.pop("osservazione")
+
+        return Invio_DC(Sensore.from_json(sensore_part), 
+                        Dispositivo_DC.from_json(object), 
+                        Telemetria_istantanea.from_json(telemetria_part))
+    
+if sys.implementation.name != "micropython":
     from modules.Telemetria import Telemetria_media
     
     class Invio_DA:
