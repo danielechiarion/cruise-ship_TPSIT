@@ -84,7 +84,7 @@ class ClientConnection:
                 # Se è arrivato il limite di rilevazioni per invio,
                 # procedere all'invio
                 if self.cont_rilevazioni == self.rilevazioni_per_invio:
-                    cont_invii += 1 # aggiornamento contatore invio
+                    self.cont_invii += 1 # aggiornamento contatore invio
                     self.aggregate_and_send(self.cont_invii, self.somma_temperatura, self.somma_umidita, invio_dc.dispositivo)
                     # azzeramento contatori e somme
                     self.somma_temperatura = 0
