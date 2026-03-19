@@ -1,0 +1,11 @@
+{
+    "topic": "iotnavi/+/misure",
+    "broker": {
+        "host":"broker.hivemq.com",
+        "port":1833
+    },
+    "dbfile":{
+        "file":"dbplatform.json",
+        "modo":"a"
+    }
+}
