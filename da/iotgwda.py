@@ -123,6 +123,8 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     # Salva nel file (simula invio a IoTPlatform)
     save_to_file(dato_criptato)
     
+    # TODO usare l'mqtt per madare i dati alla IoTplatform
+
     # Stampa i dati inviati per debug
     print(f"\n[DA] Invio #{numero_invio} alla IoTPlatform:")
     print(f"Rilevazioni: {RILEVAZIONI_PER_INVIO}")
