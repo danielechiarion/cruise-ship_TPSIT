@@ -1,6 +1,10 @@
 # remove changes to the database
 /iotp/iotdata.dbt 
 /iotp/dbplatfoprm.json
+
+# remove test folders
+test/
+
 # remove sensor status files inside the da and dc
 /da/device-status.json
 /dc/device-status.json

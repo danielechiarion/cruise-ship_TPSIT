@@ -41,6 +41,7 @@ from modules.Invio import Invio_DC, Invio_DA  # per parsare i dati DC
 from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
 from modules.Telemetria import Telemetria_media
 from syslib.ClientConnection import ClientConnection
+from syslib.Publisher import Publisher
 
 # Percorsi file
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
@@ -62,6 +63,10 @@ MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo 
 # flag per l'esecuzione dei thread
 thread_running = True
 
+# Oggetto publisher che si occupa della comunicazione tra il l'iotgwda e il broker
+PUBLISHER: Publisher
+
+
 def load_config():
     """Carica la configurazione da parametri.conf e le trasferisce
     alle variabili globali"""
@@ -73,7 +78,7 @@ def load_config():
     if not CONFIG_PATH.exists():
         logger.error(f"Config file '{CONFIG_PATH}' non esiste.")
         raise FileNotFoundError(f"Config file '{CONFIG_PATH}' non esiste.")
-    
+
     with open(CONFIG_PATH, "r") as file:
         file_content = json.load(file)
 
@@ -103,10 +108,10 @@ def save_to_file(data_criptato:str):
 
 def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:float, dc:Dispositivo_DC):
     """Calcola medie e invia alla IoTPlatform ogni TEMPO_INVIO minuti"""
-    
+
     global NUMERO_DECIMALI, RILEVAZIONI_PER_INVIO
     global DA_DEVICE 
-    
+
     # calcolo temperatura e umidita media e
     # istanziazione oggetto telemetria
     temperatura_media = round(somma_temperatura / RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI)
@@ -119,16 +124,17 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     dato_json = json.dumps(dato_iot.to_json())
     # Cifra il dato (simulazione)
     dato_criptato = crypto.criptazione(dato_json)
-    
+
     # Salva nel file (simula invio a IoTPlatform)
     save_to_file(dato_criptato)
-    
-    # TODO usare l'mqtt per madare i dati alla IoTplatform
+
+    # TODO usare l'mqtt per mandare i dati alla IoTPlatform
+    PUBLISHER.send(dato_criptato)
 
     # Stampa i dati inviati per debug
     print(f"\n[DA] Invio #{numero_invio} alla IoTPlatform:")
     print(f"Rilevazioni: {RILEVAZIONI_PER_INVIO}")
-    print(f"Medie: temp={temperatura_media}, umid={umidita_media}")
+    print(f"Medie: temp={temperatura_media}, humid={umidita_media}")
     print(f"Dato cifrato salvato in {DATA_PATH}\n")
 
 
@@ -142,26 +148,30 @@ def main():
     # importazioni variabili globali una volta modificate
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
     global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
-    
+
+    global PUBLISHER
+
+    PUBLISHER = Publisher()
+
     open_threads: list[ClientConnection] = []
 
     # Crea socket server
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.bind((SERVER_ADDRESS, SERVER_PORT))
     server.listen(5)  # massimo 5 connessioni in coda
-    
+
     print(f"[DA] Gateway IoT in ascolto su {SERVER_ADDRESS}:{SERVER_PORT}")
     print(f"[DA] TEMPO_RILEVAZIONE: {TEMPO_RILEVAZIONE}s")
     print(f"[DA] RILEVAZIONI PER INVIO: {RILEVAZIONI_PER_INVIO}")
     print(f"[DA] N_DECIMALI: {NUMERO_DECIMALI}")
     print(f"[DA] IDENTITA: {DA_DEVICE.identita}")
     print("[DA] Premere CTRL+C per terminare\n")
-    
+
     try:
         while True:
             # Accetta connessioni in entrata
             conn, addr = server.accept()
-            
+
             # Crea thread per gestire questa connessione
             # controllando che non superi il numero massimo di thread stabilito
             print(f"Active count: {threading.active_count()}")
