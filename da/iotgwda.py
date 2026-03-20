@@ -166,12 +166,6 @@ def main():
             # controllando che non superi il numero massimo di thread stabilito
             print(f"Active count: {threading.active_count()}")
             if threading.active_count() < MAX_THREAD:
-                # client_thread = threading.Thread(
-                #     target=handle_dc_connection,
-                #     args=(conn, addr),
-                #     daemon=False
-                # )
-                # client_thread.start()
                 new_client_connection = ClientConnection(
                     logger=logger,
                     conn=conn,
