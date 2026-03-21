@@ -5,10 +5,9 @@ class Publisher:
     def __init__(self):
         self.client = mqtt.Client()
         
-        self.BROKER_HOST = ""
-        self.PORTA_BROKER = ""
+        self.BROKER_HOST = "broker.hivemq.com"
+        self.PORTA_BROKER = "1883"
         self.KEEPALIVE = 60
-        self.TOPIC = ""
         self.QOS = 0
 
         self.client.connect(self.BROKER_HOST, self.PORTA_BROKER, self.KEEPALIVE)
@@ -16,7 +15,8 @@ class Publisher:
         self.client.on_connect = Publisher.__on_connect
 
 
-    def send(self, message: str) -> None:
+    def send(self, id_dispositivo: str, message: str) -> None:
+        topic = f"iotnavi/{id_dispositivo}/misure"
         self.client.publish(self.TOPIC, message, self.QOS)
 
 
