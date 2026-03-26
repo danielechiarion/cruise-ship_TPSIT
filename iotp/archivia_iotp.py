@@ -74,19 +74,17 @@ def load_config():
     
     
 def on_connect(client, userdata, flags, rc):
-    """Funzione che gestisce le azioni da compiere nel caso 
-    di connessione con il broker MQTT"""
-
+# Nel caso della versione paho-mqtt 2.0.0 si deve utilizzare    
+# def on_connect(client, userdata, flags, reason_code, properties):
     if rc == 0:
         print ("debug")
         print("Topic subscriber:",TOPIC,"- con QOS:", QOS)
         print("Connesso a MQTT Broker", BROKER_HOSTNAME,":",BROKER_PORT)
-        logger.info(f"Connesso a {BROKER_HOSTNAME}:{BROKER_PORT} al topic {TOPIC} con QOS: {QOS}")
         print()
-        client.subscribe(TOPIC,QOS) # iscrizione al canale
+        client.subscribe(TOPIC,QOS)
     else:
         print("Connessione fallita, return code %d\n", rc)
-
+    
 def on_message(client, userdata, msg):
     """Funzione che gestisce le azioni da compiere
     nel momento della ricezione del messaggio"""
@@ -110,13 +108,15 @@ def main():
     print("Avvio subscriber...\n")
 
     # create the subscriber instance suitable for this version
-    subscriber = mqtt_client.Client(callback_api_version=mqtt_client.CallbackAPIVersion.VERSION2)
+    subscriber = mqtt_client.Client()
     # passaggio delle funzioni di connessione e 
     # ricezione dei messaggi
     subscriber.on_connect = on_connect
     subscriber.on_message = on_message
 
     subscriber.connect(BROKER_HOSTNAME, BROKER_PORT, KEEPALIVE) # connessione al server MQTT
+    print(f"Connesso al server  {BROKER_HOSTNAME}:{BROKER_PORT}")
+    logger.info(f"Connesso al server  {BROKER_HOSTNAME}:{BROKER_PORT}")
 
     try:
         subscriber.loop_forever() # avvio del loop di ricezione
