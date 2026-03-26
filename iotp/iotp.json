@@ -1,8 +1,8 @@
 {
-    "topic": "iotnavi/+/misure",
+    "topic": "#",
     "broker": {
         "host":"192.168.60.110",
-        "port":1833
+        "port":1883
     },
     "dbfile":{
         "file":"dbplatform.json",

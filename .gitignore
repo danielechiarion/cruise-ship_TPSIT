@@ -1,6 +1,6 @@
 # remove changes to the database
 /iotp/iotdata.dbt 
-/iotp/dbplatfoprm.json
+/iotp/dbplatform.json
 
 # remove test folders
 test/

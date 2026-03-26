@@ -24,9 +24,9 @@ from logging.handlers import TimedRotatingFileHandler
 # determino cartella e percorso dei file
 LOG_DIR = Path("logs")
 LOG_DIR.mkdir(exist_ok=True) # creo la cartella se non esistente
-LOG_FILE = LOG_DIR / "giot.log"
+LOG_FILE = LOG_DIR / "archive.log"
 # configurazione logger
-logger = logging.getLogger("GIOT_logger")
+logger = logging.getLogger("archive_logger")
 logger.setLevel(logging.DEBUG) # ammette tutti i livelli di logging
 # configuro handler in modo tale che crei un file diverso
 # per ogni giorno e che dopo N giorni (7) questi vengano eliminati
@@ -73,17 +73,15 @@ def load_config():
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
     
     
-def on_connect(client, userdata, flags, rc):
-# Nel caso della versione paho-mqtt 2.0.0 si deve utilizzare    
-# def on_connect(client, userdata, flags, reason_code, properties):
-    if rc == 0:
+def on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
         print ("debug")
         print("Topic subscriber:",TOPIC,"- con QOS:", QOS)
         print("Connesso a MQTT Broker", BROKER_HOSTNAME,":",BROKER_PORT)
         print()
         client.subscribe(TOPIC,QOS)
     else:
-        print("Connessione fallita, return code %d\n", rc)
+        print("Connessione fallita, return code %d\n", reason_code)
     
 def on_message(client, userdata, msg):
     """Funzione che gestisce le azioni da compiere
@@ -99,6 +97,14 @@ def on_message(client, userdata, msg):
     with file_path.open(FILE_MODE) as file:
         file.write(json.dumps(data))
 
+def on_subscribe(client, userdata, mid, reason_code_list, properties):
+    if reason_code_list[0].is_failure:
+        print(f"Sottoscrizione fallita: {reason_code_list[0]}")
+        logger.error(f"Sottoscrizione fallita: {reason_code_list[0]}")
+    else:
+        print(f"Sottoscritto con successo! QOS: {reason_code_list[0]}")
+        logger.info(f"Sottoscritto con successo!")
+
 
 def main():
     """Funzione principale per l'esecuzione
@@ -108,11 +114,12 @@ def main():
     print("Avvio subscriber...\n")
 
     # create the subscriber instance suitable for this version
-    subscriber = mqtt_client.Client()
+    subscriber = mqtt_client.Client(callback_api_version=mqtt_client.CallbackAPIVersion.VERSION2)
     # passaggio delle funzioni di connessione e 
     # ricezione dei messaggi
     subscriber.on_connect = on_connect
     subscriber.on_message = on_message
+    subscriber.on_subscribe = on_subscribe
 
     subscriber.connect(BROKER_HOSTNAME, BROKER_PORT, KEEPALIVE) # connessione al server MQTT
     print(f"Connesso al server  {BROKER_HOSTNAME}:{BROKER_PORT}")
