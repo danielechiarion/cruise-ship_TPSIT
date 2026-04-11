@@ -96,6 +96,7 @@ def on_message(client, userdata, msg):
     file_path.parent.mkdir(parents=True, exist_ok=True) # crea anche la cartella se non esiste
     with file_path.open(FILE_MODE) as file:
         file.write(json.dumps(data))
+        file.write("\n") # add newline after each record for better readability
 
 def on_subscribe(client, userdata, mid, reason_code_list, properties):
     if reason_code_list[0].is_failure:
