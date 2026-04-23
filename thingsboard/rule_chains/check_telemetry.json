@@ -1,0 +1,150 @@
+{
+  "ruleChain": {
+    "name": "Check Telemetry",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "telemetry to check the validity of the measure before saving it into the database"
+    }
+  },
+  "metadata": {
+    "version": 7,
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbSplitArrayMsgNode",
+        "name": "split_messages",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "version": 0
+        },
+        "additionalInfo": {
+          "description": "split multiple telemetries in order to get single messages to control",
+          "layoutX": 313,
+          "layoutY": 150
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsSwitchNode",
+        "name": "check_values-validity",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "/* define constants \nto establish the thresolds of the measures */\nconst MINTEMPERATUREVALUE = 0; // °C\nconst MAXTEMPERATUREVALUE = 60;\nconst MINHUMIDITYVALUE = 0; // %\nconst MAXHUMIDITYVALUE = 100;\n\nvar errorList = []; // declare list to add the errors\n\n/* control if the values exists and \nare between the thresholds */\nif(\"temperature\" in msg && (msg.temperature<MINTEMPERATUREVALUE \n|| msg.temperature>MAXTEMPERATUREVALUE))\n    errorList.push(\"invalid_temperature\");\nif(\"humidity\" in msg && (msg.humidity<MINHUMIDITYVALUE \n|| msg.humidity>MAXHUMIDITYVALUE))\n    errorList.push(\"invalid_humidity\");\n    \n/* if the list is empty add ok value */\nif(errorList.length === 0)\n    errorList.push(\"ok\"); \n    \nreturn errorList;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "check if the value is between the threshold values set, so as to avoid possible problems",
+          "layoutX": 634,
+          "layoutY": 157
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "alarm_invalid-temperature",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description(\"Temperature exceeded the limit\");\ndetails.value = msg.temperaturam;\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "alarmType": "DeviceInvalidTemperature",
+          "severity": "MAJOR",
+          "propagate": false,
+          "relationTypes": [],
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "description": "alarm to send invalid temperature values",
+          "layoutX": 950,
+          "layoutY": 223
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "alarm_invalid-humidity",
+        "debugSettings": {
+          "failuresEnabled": false,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description(\"Humidity exceeded the limit\");\ndetails.value = msg.umiditam;\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "alarmType": "DeviceInvalidHumidity",
+          "severity": "MAJOR",
+          "propagate": false,
+          "relationTypes": [],
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "description": "alarm to send invalid humidity values",
+          "layoutX": 950,
+          "layoutY": 299
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.flow.TbRuleChainOutputNode",
+        "name": "output",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "version": 0
+        },
+        "additionalInfo": {
+          "description": "output with the approved telemetry",
+          "layoutX": 949,
+          "layoutY": 164
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 2,
+        "type": "invalid_temperature"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 3,
+        "type": "invalid_humidity"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 4,
+        "type": "ok"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}
