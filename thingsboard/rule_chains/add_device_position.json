@@ -11,7 +11,7 @@
     }
   },
   "metadata": {
-    "version": 2,
+    "version": 3,
     "firstNodeIndex": 0,
     "nodes": [
       {
@@ -53,12 +53,40 @@
           "layoutX": 637,
           "layoutY": 151
         }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCReplyNode",
+        "name": "RPC reply",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "serviceIdMetaDataAttribute": "serviceId",
+          "sessionIdMetaDataAttribute": "sessionId",
+          "requestIdMetaDataAttribute": "requestId"
+        },
+        "additionalInfo": {
+          "description": "Reply for RPC",
+          "layoutX": 650,
+          "layoutY": 224
+        }
       }
     ],
     "connections": [
       {
         "fromIndex": 0,
         "toIndex": 1,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "Failure"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
         "type": "Success"
       }
     ],
