@@ -81,7 +81,7 @@ def main():
     params, server = load_config()
 
     # Create the device and sensor objects
-    dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"])
+    dispositivo = Dispositivo_DC(params["identita"], params["ponte"], params["cabina"], params["tok"])
     sensore = Sensore.from_json(params["sensore"], params['cablaggio'])
     logger.info(f"Created dispositivo: {dispositivo}")
     logger.info(f"Created sensor: {sensore}")

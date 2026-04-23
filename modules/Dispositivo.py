@@ -111,7 +111,7 @@ class Dispositivo_DA(Dispositivo):
 class Dispositivo_DC(Dispositivo):
     """Classe per il dispositivo che gestisce i sensori"""
 
-    def __init__(self, identita:int, ponte:int, cabina:int):
+    def __init__(self, identita:int, ponte:int, cabina:int, tok: str):
         """Costruttore del dispositivo DC che implementa
         anche ponte e cabina"""
 
@@ -120,18 +120,22 @@ class Dispositivo_DC(Dispositivo):
             raise TypeError("'ponte' attribute must be an integer")
         if not isinstance(cabina, int):
             raise TypeError("'cabina' attribute must be an integer")
+        if not isinstance(tok, str):
+            raise TypeError("'tok' attribute must be string")
         
         # assegnazione valori
         super().__init__(identita)
         self.ponte = ponte
         self.cabina = cabina
+        self.tok = tok
 
     def to_json(self):
         """Metodo per la conversione da un dispositivo ad un oggetto JSON"""
         return {
             "identita": self.identita,
             "cabina": self.cabina,
-            "ponte": self.ponte
+            "ponte": self.ponte,
+            "tok": self.tok
         }
     
     @staticmethod
@@ -139,6 +143,6 @@ class Dispositivo_DC(Dispositivo):
         """Metodo per la conversione di un oggetto json ad un dispositivo"""
 
         if not isinstance(other, dict):
-            raise TypeError("'object' must be a dictionnaire for the conversion from JSON")
+            raise TypeError("'object' must be a dictionarie for the conversion from JSON")
         
-        return Dispositivo_DC(other["identita"], other["ponte"], other["cabina"])
+        return Dispositivo_DC(other["identita"], other["ponte"], other["cabina"], other["tok"])
