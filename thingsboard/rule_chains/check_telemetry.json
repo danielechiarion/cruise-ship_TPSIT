@@ -11,7 +11,7 @@
     }
   },
   "metadata": {
-    "version": 7,
+    "version": 3,
     "firstNodeIndex": 0,
     "nodes": [
       {
@@ -39,7 +39,7 @@
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "JS",
-          "jsScript": "/* define constants \nto establish the thresolds of the measures */\nconst MINTEMPERATUREVALUE = 0; // °C\nconst MAXTEMPERATUREVALUE = 60;\nconst MINHUMIDITYVALUE = 0; // %\nconst MAXHUMIDITYVALUE = 100;\n\nvar errorList = []; // declare list to add the errors\n\n/* control if the values exists and \nare between the thresholds */\nif(\"temperature\" in msg && (msg.temperature<MINTEMPERATUREVALUE \n|| msg.temperature>MAXTEMPERATUREVALUE))\n    errorList.push(\"invalid_temperature\");\nif(\"humidity\" in msg && (msg.humidity<MINHUMIDITYVALUE \n|| msg.humidity>MAXHUMIDITYVALUE))\n    errorList.push(\"invalid_humidity\");\n    \n/* if the list is empty add ok value */\nif(errorList.length === 0)\n    errorList.push(\"ok\"); \n    \nreturn errorList;",
+          "jsScript": "/* define constants \r\nto establish the thresolds of the measures */\r\nvar MINTEMPERATUREVALUE = 0; // °C\r\nvar MAXTEMPERATUREVALUE = 60;\r\nvar MINHUMIDITYVALUE = 0; // %\r\nvar MAXHUMIDITYVALUE = 100;\r\n\r\nvar errorList = []; // declare list to add the errors\r\n\r\n/* control if the values exists and \r\nare between the thresholds */\r\nif(\"temperature\" in msg && (msg.temperature<MINTEMPERATUREVALUE \r\n|| msg.temperature>MAXTEMPERATUREVALUE))\r\n    errorList.push(\"invalid_temperature\");\r\nif(\"humidity\" in msg && (msg.humidity<MINHUMIDITYVALUE \r\n|| msg.humidity>MAXHUMIDITYVALUE))\r\n    errorList.push(\"invalid_humidity\");\r\n    \r\n/* if the list is empty add ok value */\r\nif(errorList.length === 0)\r\n    errorList.push(\"ok\"); \r\n    \r\nreturn errorList;",
           "tbelScript": ""
         },
         "additionalInfo": {
