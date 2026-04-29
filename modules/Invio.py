@@ -121,20 +121,13 @@ if sys.implementation.name != "micropython":
             """Metodo che genera un oggetto json (dict) a partire dall'istanza
             di un Invio_DA, in modo da essere salvato su file"""
 
-            output = {}
-
-            output["ts"] = self.telemetria.to_json()["ts"]
-            output["values"]["temperature"] = self.telemetria.to_json()["temperature"]
-            output["values"]["humidity"] = self.telemetria.to_json()["humidity"]
-
-            # aggiunta chiavi e valori
-            # output["invionumero"] = self.numero_invio
-            # concatenazioni altri dizionari
-            # output.update(self.telemetria.to_json())
-            # output.update(self.dispositivo_dc.to_json())
-            # output["dispositivo_dc"] = output.pop("identita") # aggiornamento nome chiave
-            # output.update(self.dispositivo_da.to_json())
-            # output["dispositivo_da"] = output.pop("identita")
+            output = {
+                "ts": self.telemetria.to_json()["ts"],
+                "values": {
+                    "temperature": self.telemetria.to_json()["temperature"],
+                    "humidity": self.telemetria.to_json()["humidity"],
+                }
+            }
 
             return output
         

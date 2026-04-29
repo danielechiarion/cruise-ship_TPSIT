@@ -113,20 +113,13 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     global DA_DEVICE 
 
     # calcolo temperatura e umidita media e
-    # istanziazione oggetto telemetria
+    # istanza oggetto telemetria
     temperatura_media = round(somma_temperatura / RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI)
     umidita_media = round(somma_umidita / RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI)
     telemetria_media = Telemetria_media(temperatura_media, umidita_media)
 
-    # istanziazione oggetto della classe per invio
+    # istanza oggetto della classe per invio
     dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
-    # Converte in stringa JSON
-    #dato_json = json.dumps(dato_iot.to_json())
-    # Cifra il dato (simulazione)
-    #dato_criptato = crypto.criptazione(dato_json)
-
-    # Salva nel file (simula invio a IoTPlatform)
-    #save_to_file(dato_criptato)
 
     PUBLISHER.send(dato_iot.to_json())
 

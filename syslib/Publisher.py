@@ -1,9 +1,12 @@
 import paho.mqtt.client as mqtt
 import json
-
+import time
 
 class Publisher:
-    def __init__(self, access_token: str, broker_host: str = "192.168.60.149"):
+    # Corretto il default: rimosso ":8080" perché la porta viene passata a parte
+    def __init__(self, access_token: str, broker_host: str = "localhost"):
+        # NOTA: se usi paho-mqtt v2.0+, potresti dover specificare l'API version
+        # mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
         self.client = mqtt.Client()
 
         self.BROKER_HOST = broker_host
@@ -17,27 +20,27 @@ class Publisher:
 
         self.client.on_connect = self.on_connect
 
+        # La connessione usa self.BROKER_HOST ("localhost") e self.PORTA_BROKER (1883)
         self.client.connect(self.BROKER_HOST, self.PORTA_BROKER, self.KEEPALIVE)
         self.client.loop_start()  # Avvia il loop in background
 
-
-    def send(self, payload: dict) -> None:
+    def send(self, payload):
         """
         Invia dati di telemetria a ThingsBoard.
-        payload: dizionario con i dati, es. {"temperatura": 25, "umidita": 60}
+        payload: dizionario con i dati, es. {"temperature": 25, "humidity": 60}
         """
         message = json.dumps(payload)
-        self.client.publish(self.TOPIC_TELEMETRY, message, self.QOS)
-
+        print(f"Inviato: {payload} sul topic {self.TOPIC_TELEMETRY}")
+        return self.client.publish(topic=self.TOPIC_TELEMETRY, payload=message, qos=self.QOS)
 
     def disconnect(self):
         self.client.loop_stop()
         self.client.disconnect()
-
+        print("Disconnesso dal broker.")
 
     def on_connect(self, client, userdata, flags, rc):
         if rc == 0:
-            print("Connesso a ThingsBoard:", self.BROKER_HOST, ":", self.PORTA_BROKER)
+            print(f"Connesso a ThingsBoard: {self.BROKER_HOST}:{self.PORTA_BROKER}")
         else:
-            print("Connessione fallita, return code:", rc)
+            print(f"Connessione fallita, return code: {rc}")
             # rc=4 → access token mancante, rc=5 → access token non valido
