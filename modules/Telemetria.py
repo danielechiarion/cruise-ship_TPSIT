@@ -58,6 +58,7 @@ if sys.implementation.name != 'micropython':
     # che non è utilizzabile da micropython mediante la libreria datetime
     # inoltre la classe contiene la media di telemetrie, operazione che viene fatta da dispositivi
     # che non hanno implementato micropython
+    #
     class Telemetria_media(Telemetria):
         """Classe per la telemetria media che estende la classe
         della telemetria generica"""
@@ -66,19 +67,19 @@ if sys.implementation.name != 'micropython':
         # gli ID delle rilevazioni
         LAST_ID = 0
 
-        def __init__(self, temperatura:float, umidita:float, dataeora:float = datetime.datetime.now().timestamp()):
+        def __init__(self, temperatura:float, umidita:float, ts:float = datetime.datetime.now().timestamp()):
             """
             Costruttore della classe Telemetria media che riceve i parametri e principali
             e controlla che il tipo sia quello corrispondente. 
             """
 
             # controllo se i tipi sono corretti
-            if not isinstance(dataeora, float):
-                raise TypeError("'dataeora' attribute must be a timestamp")
+            if not isinstance(ts, float):
+                raise TypeError("'ts' attribute must be a timestamp")
             
             # assegnazione attributi
             super().__init__(temperatura, umidita)
-            self.dataeora = dataeora
+            self.ts = ts
 
         def __eq__(self, other:"Telemetria_media"):
             """Metodo equals che confronta le telemetrie
@@ -88,20 +89,20 @@ if sys.implementation.name != 'micropython':
             if not isinstance(other, Telemetria_media):
                 return False
             
-            return self.dataeora == other.dataeora
+            return self.ts == other.ts
         
         def __hash__(self):
             """Metodo hash della classe"""
-            return hash(self.dataeora)
+            return hash(self.ts)
         
         def to_json(self):
             """Metodo per la conversione della telemetria media in un dizionario 
             per la conversione in json"""
 
             return {
-                "dataeora":self.dataeora,
-                "temperaturam":self.temperatura,
-                "umididitam":self.umidita
+                "ts":self.ts,
+                "temperature":self.temperatura,
+                "humidity":self.umidita
             }
         
         @staticmethod
@@ -110,7 +111,7 @@ if sys.implementation.name != 'micropython':
             if not isinstance(object, dict):
                 raise TypeError("'object' attribute must be a dictionairre for the conversion from JSON")
             
-            return Telemetria_istantanea(object["temperatura"], object["umidita"], object["dataeora"])
+            return Telemetria_istantanea(object["temperature"], object["humidity"], object["ts"])
 
 else:
     class Telemetria():

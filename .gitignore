@@ -2,6 +2,9 @@
 /iotp/iotdata.dbt 
 /iotp/dbplatform.json
 
+# Thingsboard volume
+tb-volume/
+
 # remove test folders
 test/
 

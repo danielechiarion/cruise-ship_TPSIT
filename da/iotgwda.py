@@ -121,15 +121,14 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     # istanziazione oggetto della classe per invio
     dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
     # Converte in stringa JSON
-    dato_json = json.dumps(dato_iot.to_json())
+    #dato_json = json.dumps(dato_iot.to_json())
     # Cifra il dato (simulazione)
-    dato_criptato = crypto.criptazione(dato_json)
+    #dato_criptato = crypto.criptazione(dato_json)
 
     # Salva nel file (simula invio a IoTPlatform)
-    save_to_file(dato_criptato)
+    #save_to_file(dato_criptato)
 
-    # TODO usare l'mqtt per mandare i dati alla IoTPlatform
-    PUBLISHER.send(dc.identita, dato_criptato)
+    PUBLISHER.send(dato_iot.to_json())
 
     # Stampa i dati inviati per debug
     print(f"\n[DA] Invio #{numero_invio} alla IoTPlatform:")
