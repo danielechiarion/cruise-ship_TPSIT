@@ -58,6 +58,8 @@ RILEVAZIONI_PER_INVIO = 5
 DA_DEVICE = Dispositivo_DA("GIOT")
 NUMERO_DECIMALI = 2
 
+THINGSBOARD_IP = "127.0.0.1"
+
 # definizione costanti per la gestione dei thread
 MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo può supportare
 
@@ -90,6 +92,7 @@ def load_config():
         # calcolo già ogni quante rilevazioni effettuare un invio
         RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
+        THINGSBOARD_IP = file_content["thingsboard"]["ip"]
     except Exception as e:
         logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
@@ -119,7 +122,7 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     # istanza oggetto della classe per invio
     dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
 
-    pub = Publisher(access_token=dc.tok)
+    pub = Publisher(access_token=dc.tok, broker_host=THINGSBOARD_IP)
 
     pub.send(dato_iot.to_json())
 
