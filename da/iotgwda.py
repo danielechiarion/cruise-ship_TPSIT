@@ -188,6 +188,7 @@ def main():
                     conn=conn,
                     addr=addr,
                     tempo_rilevazione=TEMPO_RILEVAZIONE,
+                    first_send_data=send_first_data,
                     rilevazioni_per_invio=RILEVAZIONI_PER_INVIO,
                     aggregate_and_send=aggregate_and_send
                 )

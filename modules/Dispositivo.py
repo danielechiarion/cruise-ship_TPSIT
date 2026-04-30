@@ -151,6 +151,7 @@ class Dispositivo_DC(Dispositivo):
         """Metodo per ottenere la posizione del dispositivo DC,
         in formato json"""
         return {
+            "access_token": self.tok,
             "deck": self.ponte,
             "cabin": self.cabina
         }
