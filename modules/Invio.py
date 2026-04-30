@@ -44,7 +44,7 @@ class Invio_DC:
     def to_json(self):
         """Metodo per la conversione da un'oggetto invio ad un oggetto json (dict)
         utile per l'invio mediante socket o per il salvataggio su file"""
-        
+
         output = {} # dichiarazione dizionario
         # aggiunta chiavi-valori
         output["sensore"] = self.sensore.to_json()

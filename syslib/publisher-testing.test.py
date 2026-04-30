@@ -14,13 +14,13 @@ if __name__ == "__main__":
     try:
         while True:
             # 3. Prepara il payload come dizionario Python (verrà convertito in JSON in automatico)
-            dati_telemetria = [{
+            dati_telemetria = {
                 "ts": float(str(time.time())),
                 "values": {
                     "temperature": random.randint(10, 40),
                     "humidity": random.randint(10, 80),
                 }
-            }]
+            }
 
             # 4. Invia i dati
             response = pub.send(dati_telemetria)
