@@ -52,13 +52,14 @@ DATA_PATH = BASE_DIR / "iotp" / "iotdata.dbt"
 # (per certe variabili conterranno già dei valori di default
 # che potranno essere modificati al caricamento del file di configurazione)
 SERVER_ADDRESS = "127.0.0.1"
-SERVER_PORT = 8080
+SERVER_PORT = 12345
 TEMPO_RILEVAZIONE = 5 # secondi
 RILEVAZIONI_PER_INVIO = 5
 DA_DEVICE = Dispositivo_DA("GIOT")
 NUMERO_DECIMALI = 2
 
 THINGSBOARD_IP = "127.0.0.1"
+THINGSBOARD_PORT = 8080
 
 # definizione costanti per la gestione dei thread
 MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo può supportare
@@ -74,7 +75,8 @@ def load_config():
     # importo le variabili globali per modificarle
     global TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
-
+    global THINGSBOARD_IP, THINGSBOARD_PORT
+    
     if not CONFIG_PATH.exists():
         logger.error(f"Config file '{CONFIG_PATH}' non esiste.")
         raise FileNotFoundError(f"Config file '{CONFIG_PATH}' non esiste.")
@@ -93,6 +95,7 @@ def load_config():
         RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
         THINGSBOARD_IP = file_content["thingsboard"]["ip"]
+        THINGSBOARD_PORT = file_content["thingsboard"]["porta"]
     except Exception as e:
         logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
@@ -142,8 +145,8 @@ def send_first_data(self, access_token: str, posizione_dispositivo: dict):
     # create agent for the initial RPC request to ThingsBoard
     agent = RPC_Agent_HTTP(
         access_token = access_token,
-        server_host = ,
-        server_port = 
+        server_host = THINGSBOARD_IP,
+        server_port = THINGSBOARD_PORT
     )
 
     agent.send("add_position", posizione_dispositivo)
