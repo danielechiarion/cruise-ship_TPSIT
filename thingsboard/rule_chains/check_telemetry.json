@@ -11,7 +11,7 @@
     }
   },
   "metadata": {
-    "version": 12,
+    "version": 13,
     "firstNodeIndex": 0,
     "nodes": [
       {
@@ -63,8 +63,8 @@
         },
         "additionalInfo": {
           "description": "alarm to send invalid temperature values",
-          "layoutX": 722,
-          "layoutY": 217
+          "layoutX": 729,
+          "layoutY": 353
         }
       },
       {
@@ -94,8 +94,8 @@
         },
         "additionalInfo": {
           "description": "alarm to send invalid humidity values",
-          "layoutX": 722,
-          "layoutY": 293
+          "layoutX": 736,
+          "layoutY": 409
         }
       },
       {
@@ -110,8 +110,59 @@
         },
         "additionalInfo": {
           "description": "output with the approved telemetry",
-          "layoutX": 721,
-          "layoutY": 158
+          "layoutX": 742,
+          "layoutY": 152
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbChangeOriginatorNode",
+        "name": "change_to_cabin",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "originatorSource": "RELATED",
+          "entityType": null,
+          "entityNamePattern": null,
+          "relationsQuery": {
+            "fetchLastLevelOnly": false,
+            "direction": "TO",
+            "maxLevel": 1,
+            "filters": [
+              {
+                "relationType": "Contains",
+                "entityTypes": [
+                  "ASSET"
+                ]
+              }
+            ]
+          }
+        },
+        "additionalInfo": {
+          "description": "move to the upper cabin to save the results",
+          "layoutX": 736,
+          "layoutY": 217
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode",
+        "name": "save_cabin_timeseries",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 1,
+        "configuration": {
+          "defaultTTL": 0,
+          "useServerTs": false,
+          "processingSettings": {
+            "type": "ON_EVERY_MESSAGE"
+          }
+        },
+        "additionalInfo": {
+          "description": "save the telemetry of a device directly to the related cabin",
+          "layoutX": 1023,
+          "layoutY": 209
         }
       }
     ],
@@ -130,6 +181,16 @@
         "fromIndex": 0,
         "toIndex": 3,
         "type": "ok"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 4,
+        "type": "ok"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 5,
+        "type": "Success"
       }
     ],
     "ruleChainConnections": null
