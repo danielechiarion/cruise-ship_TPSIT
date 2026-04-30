@@ -42,6 +42,7 @@ from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
 from modules.Telemetria import Telemetria_media
 from syslib.ClientConnection import ClientConnection
 from syslib.Publisher import Publisher
+from syslib.RPC_agent import RPC_Agent_HTTP
 
 # Percorsi file
 CONFIG_PATH = BASE_DIR / "da" / "parametri.conf"
@@ -129,6 +130,20 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     print(f"Rilevazioni: {RILEVAZIONI_PER_INVIO}")
     print(f"Medie: temp={temperatura_media}, humid={umidita_media}")
     print(f"Dato cifrato salvato in {DATA_PATH}\n")
+
+def send_first_data(self, access_token: str, posizione_dispositivo: dict):
+    """Funzione per inviare le prime informazioni al database
+    sul dispositivo, prima di raccogliere telemetrie"""
+    global DA_DEVICE
+
+    # create agent for the initial RPC request to ThingsBoard
+    agent = RPC_Agent_HTTP(
+        access_token = access_token,
+        server_host = ,
+        server_port = 
+    )
+
+    agent.send("add_position", posizione_dispositivo)
 
 
 def main():

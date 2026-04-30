@@ -54,6 +54,8 @@ class ClientConnection:
     def mainloop(self):
         # Invia al DC il TEMPO_RILEVAZIONE
         self.conn.sendall(str(self.tempo_rilevazione).encode())
+        # Riceve dal DC la posizione da inviare al database
+        posizione_dispositivo = self.conn.recv(1024).decode()
         
         try:
             while self.thread_running:

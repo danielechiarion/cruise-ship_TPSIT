@@ -107,8 +107,11 @@ def main():
 
     # Get the TEMPO_ATTESA from GIOT
     response = client_sock.recv(1024)
-
     TEMPO_ATTESA = float(response.decode())
+
+    # then send the position to the DA, 
+    # in order to save it into the database
+    client_sock.sendall(json.dumps(dispositivo.get_posizione()).encode())
 
     # Start the core loop
     while (True):
