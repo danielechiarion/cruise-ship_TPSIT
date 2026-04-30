@@ -9,6 +9,7 @@
     "mqtt",
     "paho",
     "syslib",
+    "Thingsboard",
     "tmax",
     "tmin",
     "umax",
