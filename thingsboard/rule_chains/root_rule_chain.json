@@ -9,7 +9,7 @@
     "additionalInfo": null
   },
   "metadata": {
-    "version": 4,
+    "version": 7,
     "firstNodeIndex": 2,
     "nodes": [
       {
@@ -27,8 +27,8 @@
           }
         },
         "additionalInfo": {
-          "layoutX": 1043,
-          "layoutY": 157
+          "layoutX": 1032,
+          "layoutY": 162
         }
       },
       {
@@ -100,23 +100,6 @@
         }
       },
       {
-        "type": "org.thingsboard.rule.engine.flow.TbRuleChainInputNode",
-        "name": "check_telemetry",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 1,
-        "configuration": {
-          "forwardMsgToDefaultRuleChain": false,
-          "ruleChainId": "cfcd7580-3efe-11f1-9d2b-c717ded8b505"
-        },
-        "additionalInfo": {
-          "description": "rule chain to check telemetry",
-          "layoutX": 752,
-          "layoutY": 155
-        }
-      },
-      {
         "type": "org.thingsboard.rule.engine.filter.TbJsSwitchNode",
         "name": "switch_RPC",
         "debugSettings": null,
@@ -143,12 +126,33 @@
         "configurationVersion": 1,
         "configuration": {
           "forwardMsgToDefaultRuleChain": false,
-          "ruleChainId": "f11166d0-3f02-11f1-9d2b-c717ded8b505"
+          "ruleChainId": "1a37edb0-4217-11f1-aa8d-0d7246a6d00d"
         },
         "additionalInfo": {
           "description": "rule chain to add device position",
           "layoutX": 1079,
           "layoutY": 243
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.flow.TbRuleChainInputNode",
+        "name": "check_telemetry",
+        "debugSettings": {
+          "failuresEnabled": false,
+          "allEnabled": false,
+          "allEnabledUntil": 1777531967664
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 1,
+        "configuration": {
+          "forwardMsgToDefaultRuleChain": false,
+          "ruleChainId": "237d95f0-4217-11f1-aa8d-0d7246a6d00d"
+        },
+        "additionalInfo": {
+          "description": "node to check telemetry values before posting them into the database",
+          "layoutX": 778,
+          "layoutY": 163
         }
       }
     ],
@@ -171,22 +175,22 @@
       {
         "fromIndex": 2,
         "toIndex": 5,
-        "type": "Post telemetry"
-      },
-      {
-        "fromIndex": 2,
-        "toIndex": 6,
         "type": "RPC Request from Device"
       },
       {
-        "fromIndex": 5,
-        "toIndex": 0,
-        "type": "output"
+        "fromIndex": 2,
+        "toIndex": 7,
+        "type": "Post telemetry"
       },
       {
-        "fromIndex": 6,
-        "toIndex": 7,
+        "fromIndex": 5,
+        "toIndex": 6,
         "type": "add_position"
+      },
+      {
+        "fromIndex": 7,
+        "toIndex": 0,
+        "type": "output"
       }
     ],
     "ruleChainConnections": null
