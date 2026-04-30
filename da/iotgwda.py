@@ -40,6 +40,7 @@ sys.path.insert(0, str(BASE_DIR))
 from modules.Invio import Invio_DC, Invio_DA  # per parsare i dati DC
 from modules.Dispositivo import Dispositivo_DA, Dispositivo_DC
 from modules.Telemetria import Telemetria_media
+from modules.ThingsboardConfig import ThingsboardConfig
 from syslib.ClientConnection import ClientConnection
 from syslib.Publisher import Publisher
 from syslib.RPC_agent import RPC_Agent_HTTP
@@ -58,7 +59,13 @@ RILEVAZIONI_PER_INVIO = 5
 DA_DEVICE = Dispositivo_DA("GIOT")
 NUMERO_DECIMALI = 2
 
-THINGSBOARD_IP = "127.0.0.1"
+THINGSBOARD_CONFIG = {
+    "ip": "127.0.0.1",
+    "porta": 1883,
+    "topic_telemetry": "v1/devices/me/telemetry",
+    "keepalive": 60,
+    "qos": 1
+}
 
 # definizione costanti per la gestione dei thread
 MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo può supportare
@@ -92,7 +99,7 @@ def load_config():
         # calcolo già ogni quante rilevazioni effettuare un invio
         RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
-        THINGSBOARD_IP = file_content["thingsboard"]["ip"]
+        THINGSBOARD_CONFIG = ThingsboardConfig.from_json(file_content["thingsboard"])
     except Exception as e:
         logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
@@ -122,7 +129,7 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     # istanza oggetto della classe per invio
     dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
 
-    pub = Publisher(access_token=dc.tok, broker_host=THINGSBOARD_IP)
+    pub = Publisher(access_token=dc.tok, thingsboard_config=THINGSBOARD_CONFIG)
 
     pub.send(dato_iot.to_json())
 
@@ -143,7 +150,7 @@ def send_first_data(self, access_token: str, posizione_dispositivo: dict):
     agent = RPC_Agent_HTTP(
         access_token = access_token,
         server_host = ,
-        server_port = 
+        server_port =
     )
 
     agent.send("add_position", posizione_dispositivo)
