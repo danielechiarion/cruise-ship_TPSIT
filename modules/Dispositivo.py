@@ -146,3 +146,11 @@ class Dispositivo_DC(Dispositivo):
             raise TypeError("'object' must be a dictionarie for the conversion from JSON")
         
         return Dispositivo_DC(other["identita"], other["ponte"], other["cabina"], other["tok"])
+    
+    def get_posizione(self):
+        """Metodo per ottenere la posizione del dispositivo DC,
+        in formato json"""
+        return {
+            "deck": self.ponte,
+            "cabin": self.cabina
+        }
