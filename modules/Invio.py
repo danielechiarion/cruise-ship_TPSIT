@@ -21,7 +21,7 @@ class Invio_DC:
             raise TypeError("'dispositivo' must be an instance of Dispositivo_DC")
         if not isinstance(telemetria, Telemetria_istantanea):
             raise TypeError("'telemetria' must be an instance of Telemetria_istantanea")
-        
+
         # assegnazione dei dati
         self.sensore = sensore
         self.dispositivo = dispositivo
@@ -30,17 +30,17 @@ class Invio_DC:
     def __eq__(self, other:"Invio_DC"):
         """Metodo per identificare la presenza di cloni dell'invio
         basati sullo stesso dispositivo e sullo stesso ID di rilevazione"""
-        
+
         if not isinstance(other, Invio_DC):
             return False
-        
+
         return self.dispositivo.__eq__(other.dispositivo) and self.telemetria.__eq__(other.telemetria)
-    
+
     def __hash__(self):
         """Metodo per generare un hash basato sugli attributi
         che vengono utilizzati anche nella verifica dell'equals"""
-        return hash(self.dispositivo.__hash__(), self.telemetria.__hash__())
-    
+        return hash((self.dispositivo.__hash__(), self.telemetria.__hash__()))
+
     def to_json(self):
         """Metodo per la conversione da un'oggetto invio ad un oggetto json (dict)
         utile per l'invio mediante socket o per il salvataggio su file"""
@@ -53,7 +53,7 @@ class Invio_DC:
         output.update(self.dispositivo.to_json())
 
         return output
-    
+
     @staticmethod
     def from_json(object:dict):
         """Metodo per la conversione di un oggetto json (dict)
@@ -65,22 +65,22 @@ class Invio_DC:
         sensore_part = object.pop("sensore") # estraggo il dato e lo elimino dal dizionario
         telemetria_part = object.pop("osservazione")
 
-        return Invio_DC(Sensore.from_json(sensore_part), 
-                        Dispositivo_DC.from_json(object), 
+        return Invio_DC(Sensore.from_json(sensore_part),
+                        Dispositivo_DC.from_json(object),
                         Telemetria_istantanea.from_json(telemetria_part))
-    
+
 if sys.implementation.name != "micropython":
     from modules.Telemetria import Telemetria_media
-    
+
     class Invio_DA:
-        """Classe che si gestisce i dati inviati dal gateway (DA). 
+        """Classe che si gestisce i dati inviati dal gateway (DA).
         I dati richiesti non sono gli stessi di quelli inviati del DC
         e ne vengono aggiunti alcuni del gateway stesso"""
 
-        def __init__(self, 
-                     numero_invio:int, 
-                     dispositivo_dc:Dispositivo_DC, 
-                     dispositivo_da:Dispositivo_DA, 
+        def __init__(self,
+                     numero_invio:int,
+                     dispositivo_dc:Dispositivo_DC,
+                     dispositivo_da:Dispositivo_DA,
                      telemetria: Telemetria_media):
             """Costruttore della classe per l'invio da DA"""
 
@@ -95,7 +95,7 @@ if sys.implementation.name != "micropython":
                 raise TypeError("'dispositivo_da' must be an instance of Dispositivo_DA")
             if not isinstance(telemetria, Telemetria_media):
                 raise TypeError("'telemetria' must be an instance of Telemetria_media")
-            
+
             # assegnazione valori
             self.numero_invio = numero_invio
             self.dispositivo_dc = dispositivo_dc
@@ -104,7 +104,7 @@ if sys.implementation.name != "micropython":
 
         def __eq__(self, other:"Invio_DA"):
             """Metodo equals che controlla la telemetria e il dispositivo
-            da cui viene effettuata""" 
+            da cui viene effettuata"""
 
             if not isinstance(other, Invio_DA):
                 return False
@@ -112,11 +112,12 @@ if sys.implementation.name != "micropython":
             return self.telemetria.__eq__(other.telemetria) and self.dispositivo_dc.__eq__(other.dispositivo_dc)
 
         def __hash__(self):
-            """Metodo hash che genera hash con valori utilizzati per 
+            """Metodo hash che genera hash con valori utilizzati per
             il confronto nel metodo equals"""
 
-            return hash(self.telemetria.__hash__(), self.dispositivo_dc.__hash__())   
-        
+            return hash((self.telemetria.__hash__(), self.dispositivo_dc.__hash__()))
+
+
         def to_json(self):
             """Metodo che genera un oggetto json (dict) a partire dall'istanza
             di un Invio_DA, in modo da essere salvato su file"""
@@ -130,10 +131,11 @@ if sys.implementation.name != "micropython":
             }
 
             return output
-        
+
+
         @staticmethod
         def from_json(object:dict):
-            """Metodo json per la conversione da oggetto dict a 
+            """Metodo json per la conversione da oggetto dict a
             un'istanza della classe per l'invio dati da DA"""
 
             # ottenimento chiavi di misurazione

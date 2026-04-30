@@ -63,9 +63,6 @@ MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo 
 # flag per l'esecuzione dei thread
 thread_running = True
 
-# Oggetto publisher che si occupa della comunicazione tra il l'iotgwda e il broker
-PUBLISHER: Publisher
-
 
 def load_config():
     """Carica la configurazione da parametri.conf e le trasferisce
@@ -110,7 +107,7 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     """Calcola medie e invia alla IoTPlatform ogni TEMPO_INVIO minuti"""
 
     global NUMERO_DECIMALI, RILEVAZIONI_PER_INVIO
-    global DA_DEVICE 
+    global DA_DEVICE
 
     # calcolo temperatura e umidita media e
     # istanza oggetto telemetria
@@ -121,7 +118,11 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     # istanza oggetto della classe per invio
     dato_iot = Invio_DA(numero_invio, dc, DA_DEVICE, telemetria_media)
 
-    PUBLISHER.send(dato_iot.to_json())
+    pub = Publisher(access_token=dc.tok)
+
+    pub.send(dato_iot.to_json())
+
+    pub.disconnect()
 
     # Stampa i dati inviati per debug
     print(f"\n[DA] Invio #{numero_invio} alla IoTPlatform:")
@@ -140,10 +141,6 @@ def main():
     # importazioni variabili globali una volta modificate
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
     global NUMERO_DECIMALI, TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO
-
-    global PUBLISHER
-
-    PUBLISHER = Publisher()
 
     open_threads: list[ClientConnection] = []
 
