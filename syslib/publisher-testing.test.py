@@ -15,7 +15,7 @@ if __name__ == "__main__":
         while True:
             # 3. Prepara il payload come dizionario Python (verrà convertito in JSON in automatico)
             dati_telemetria = {
-                "ts": float(str(time.time())),
+                "ts": float(str(time.time() * 1000)),
                 "values": {
                     "temperature": random.randint(10, 40),
                     "humidity": random.randint(10, 80),
