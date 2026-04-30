@@ -13,11 +13,12 @@ class ClientConnection:
     """
     This class handle a connection with a client.
     """
-    def __init__(self, logger: Logger, conn: socket.socket, addr, tempo_rilevazione, rilevazioni_per_invio, aggregate_and_send: Callable[[int, float, float, Dispositivo_DC], None]):
+    def __init__(self, logger: Logger, conn: socket.socket, addr, tempo_rilevazione, first_send_data,rilevazioni_per_invio, aggregate_and_send: Callable[[int, float, float, Dispositivo_DC], None]):
         self.logger = logger
         self.conn = conn
         self.addr = addr
         self.tempo_rilevazione = tempo_rilevazione
+        self.first_send_data = first_send_data
         self.rilevazioni_per_invio = rilevazioni_per_invio
         self.aggregate_and_send = aggregate_and_send
 
@@ -56,6 +57,8 @@ class ClientConnection:
         self.conn.sendall(str(self.tempo_rilevazione).encode())
         # Riceve dal DC la posizione da inviare al database
         posizione_dispositivo = self.conn.recv(1024).decode()
+        token_dispositivo = posizione_dispositivo.pop("access_token")
+        self.first_send_data(token_dispositivo, posizione_dispositivo)
         
         try:
             while self.thread_running:
