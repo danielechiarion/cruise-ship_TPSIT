@@ -11,29 +11,17 @@
     }
   },
   "metadata": {
-    "version": 3,
+    "version": 12,
     "firstNodeIndex": 0,
     "nodes": [
       {
-        "type": "org.thingsboard.rule.engine.transform.TbSplitArrayMsgNode",
-        "name": "split_messages",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "version": 0
-        },
-        "additionalInfo": {
-          "description": "split multiple telemetries in order to get single messages to control",
-          "layoutX": 313,
-          "layoutY": 150
-        }
-      },
-      {
         "type": "org.thingsboard.rule.engine.filter.TbJsSwitchNode",
         "name": "check_values-validity",
-        "debugSettings": null,
+        "debugSettings": {
+          "failuresEnabled": false,
+          "allEnabled": false,
+          "allEnabledUntil": 1777533071956
+        },
         "singletonMode": false,
         "queueName": null,
         "configurationVersion": 0,
@@ -44,20 +32,24 @@
         },
         "additionalInfo": {
           "description": "check if the value is between the threshold values set, so as to avoid possible problems",
-          "layoutX": 634,
-          "layoutY": 157
+          "layoutX": 406,
+          "layoutY": 151
         }
       },
       {
         "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
         "name": "alarm_invalid-temperature",
-        "debugSettings": null,
+        "debugSettings": {
+          "failuresEnabled": false,
+          "allEnabled": false,
+          "allEnabledUntil": 1777533126433
+        },
         "singletonMode": false,
         "queueName": null,
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "JS",
-          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description(\"Temperature exceeded the limit\");\ndetails.value = msg.temperaturam;\n\nreturn details;",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description = (\"Temperature exceeded the limit\");\ndetails.value = msg.temperature;\n\nreturn details;",
           "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
           "useMessageAlarmData": false,
           "overwriteAlarmDetails": false,
@@ -71,8 +63,8 @@
         },
         "additionalInfo": {
           "description": "alarm to send invalid temperature values",
-          "layoutX": 950,
-          "layoutY": 223
+          "layoutX": 722,
+          "layoutY": 217
         }
       },
       {
@@ -88,7 +80,7 @@
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "JS",
-          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description(\"Humidity exceeded the limit\");\ndetails.value = msg.umiditam;\n\nreturn details;",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n/* add additional details to the alarm */\ndetails.description = \"Humidity exceeded the limit\";\ndetails.value = msg.humidity;\n\nreturn details;",
           "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
           "useMessageAlarmData": false,
           "overwriteAlarmDetails": false,
@@ -102,8 +94,8 @@
         },
         "additionalInfo": {
           "description": "alarm to send invalid humidity values",
-          "layoutX": 950,
-          "layoutY": 299
+          "layoutX": 722,
+          "layoutY": 293
         }
       },
       {
@@ -118,8 +110,8 @@
         },
         "additionalInfo": {
           "description": "output with the approved telemetry",
-          "layoutX": 949,
-          "layoutY": 164
+          "layoutX": 721,
+          "layoutY": 158
         }
       }
     ],
@@ -127,21 +119,16 @@
       {
         "fromIndex": 0,
         "toIndex": 1,
-        "type": "Success"
-      },
-      {
-        "fromIndex": 1,
-        "toIndex": 2,
         "type": "invalid_temperature"
       },
       {
-        "fromIndex": 1,
-        "toIndex": 3,
+        "fromIndex": 0,
+        "toIndex": 2,
         "type": "invalid_humidity"
       },
       {
-        "fromIndex": 1,
-        "toIndex": 4,
+        "fromIndex": 0,
+        "toIndex": 3,
         "type": "ok"
       }
     ],
