@@ -98,8 +98,8 @@ class ClientConnection:
 
             # una volta terminata la connessione
             # indico quante rilevazioni sono state fatte per dispositivo
-            print(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
-            self.logger.info(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {cont_invii} rilevazioni medie")
+            print(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {self.cont_invii} rilevazioni medie")
+            self.logger.info(f"Dal dispositivo {invio_dc.dispositivo} sono state inviate {self.cont_invii} rilevazioni medie")
         except json.JSONDecodeError:
             print(f"[DA] Errore: JSON malformato da {self.addr}")
             self.logger.error(f"[DA] Errore: JSON malformato da {self.addr}")

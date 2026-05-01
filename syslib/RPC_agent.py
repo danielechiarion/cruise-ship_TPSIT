@@ -24,12 +24,14 @@ class RPC_Agent_HTTP:
             "params": params
         }
 
+        url = (f"https://{self._server_host}:{self._server_port}/api/v1/{self._access_token}/rpc" 
+               if self._online 
+               else f"http://{self._server_host}:{self._server_port}/api/v1/{self._access_token}/rpc")
+
         command = ["curl", "-v", "-X", "POST", "--data", json.dumps(payload), 
-                   self._online if
-                    f"https://{self._server_host}:{self._server_port}/api/v1/{self._access_token}/rpc" else
-                    f"http://{self._server_host}:{self._server_port}/api/v1/{self._access_token}/rpc", 
+                   url,
                    "--header", "Content-Type:application/json"
-                    ]
+                   ]
         
         result = subprocess.run(command, capture_output=True, text=True)
         return result

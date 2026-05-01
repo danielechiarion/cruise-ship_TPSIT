@@ -150,8 +150,8 @@ def send_first_data(access_token: str, posizione_dispositivo: dict):
     # create agent for the initial RPC request to ThingsBoard
     agent = RPC_Agent_HTTP(
         access_token = access_token,
-        server_host = THINGSBOARD_CONFIG["ip"],
-        server_port = THINGSBOARD_CONFIG["porta"]
+        server_host = THINGSBOARD_CONFIG.ip,
+        server_port = THINGSBOARD_CONFIG.porta
     )
 
     agent.send("add_position", posizione_dispositivo)
