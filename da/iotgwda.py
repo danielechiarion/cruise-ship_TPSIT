@@ -142,7 +142,7 @@ def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:
     print(f"Medie: temp={temperatura_media}, humid={umidita_media}")
     print(f"Dato cifrato salvato in {DATA_PATH}\n")
 
-def send_first_data(self, access_token: str, posizione_dispositivo: dict):
+def send_first_data(access_token: str, posizione_dispositivo: dict):
     """Funzione per inviare le prime informazioni al database
     sul dispositivo, prima di raccogliere telemetrie"""
     global DA_DEVICE

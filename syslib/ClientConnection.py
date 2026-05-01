@@ -56,7 +56,7 @@ class ClientConnection:
         # Invia al DC il TEMPO_RILEVAZIONE
         self.conn.sendall(str(self.tempo_rilevazione).encode())
         # Riceve dal DC la posizione da inviare al database
-        posizione_dispositivo = self.conn.recv(1024).decode()
+        posizione_dispositivo = json.loads(self.conn.recv(1024).decode())
         token_dispositivo = posizione_dispositivo.pop("access_token")
         self.first_send_data(token_dispositivo, posizione_dispositivo)
         
