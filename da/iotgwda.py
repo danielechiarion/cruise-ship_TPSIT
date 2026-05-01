@@ -81,7 +81,7 @@ def load_config():
     # importo le variabili globali per modificarle
     global TEMPO_RILEVAZIONE, RILEVAZIONI_PER_INVIO, NUMERO_DECIMALI
     global SERVER_ADDRESS, SERVER_PORT, DA_DEVICE
-    global THINGSBOARD_IP, THINGSBOARD_PORT
+    global THINGSBOARD_CONFIG
 
     if not CONFIG_PATH.exists():
         logger.error(f"Config file '{CONFIG_PATH}' non esiste.")
@@ -100,12 +100,7 @@ def load_config():
         # calcolo già ogni quante rilevazioni effettuare un invio
         RILEVAZIONI_PER_INVIO = int(file_content['TEMPO_INVIO']*60/TEMPO_RILEVAZIONE)
         DA_DEVICE = Dispositivo_DA(file_content['IDENTITA_GIOT'])
-<<<<<<< HEAD
         THINGSBOARD_CONFIG = ThingsboardConfig.from_json(file_content["thingsboard"])
-=======
-        THINGSBOARD_IP = file_content["thingsboard"]["ip"]
-        THINGSBOARD_PORT = file_content["thingsboard"]["porta"]
->>>>>>> 518c8b339de7805b67786a601518fe7a91e5cc97
     except Exception as e:
         logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
@@ -155,13 +150,8 @@ def send_first_data(self, access_token: str, posizione_dispositivo: dict):
     # create agent for the initial RPC request to ThingsBoard
     agent = RPC_Agent_HTTP(
         access_token = access_token,
-<<<<<<< HEAD
-        server_host = ,
-        server_port =
-=======
-        server_host = THINGSBOARD_IP,
-        server_port = THINGSBOARD_PORT
->>>>>>> 518c8b339de7805b67786a601518fe7a91e5cc97
+        server_host = THINGSBOARD_CONFIG["ip"],
+        server_port = THINGSBOARD_CONFIG["porta"]
     )
 
     agent.send("add_position", posizione_dispositivo)
