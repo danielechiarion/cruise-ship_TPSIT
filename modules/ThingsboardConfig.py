@@ -11,22 +11,22 @@ class ThingsboardConfig:
 
     def to_json(self):
         return {
-            "ip": "192.168.60.149",
-            "porta": 1883,
-            "topic_telemetry": "v1/devices/me/telemetry",
-            "keepalive": 60,
-            "qos": 1
+            "ip": self.ip,
+            "porta": self.porta,
+            "topic_telemetry": self.topic_telemetry,
+            "keepalive": self.keepalive,
+            "qos": self.qos
         }
 
 
     @classmethod
-    def from_json(cls, j):
+    def from_json(cls, j: dict):
         return ThingsboardConfig(ip=j["ip"], porta=j["porta"], topic_telemetry=j["topic_telemetry"], keepalive=j["keepalive"], qos=j["qos"])
 
 
     def __hash__(self) -> int:
-        return 0
+        return hash((self.ip, self.porta, self.topic_telemetry, self.keepalive, self.qos))
 
 
-    def __eq__(self, value: object) -> bool:
-        return False
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, ThingsboardConfig) and self.ip == other.ip and self.porta == other.porta and self.topic_telemetry == other.topic_telemetry and self.keepalive == other.keepalive and self.qos == other.qos
