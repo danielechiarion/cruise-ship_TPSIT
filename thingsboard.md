@@ -10,7 +10,7 @@ services:
     restart: always
     image: "postgres:16"
     ports:
-      - "5432"
+      - "5432:5432"
     environment:
       POSTGRES_DB: thingsboard
       POSTGRES_PASSWORD: postgres

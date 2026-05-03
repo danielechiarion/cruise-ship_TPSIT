@@ -59,13 +59,13 @@ RILEVAZIONI_PER_INVIO = 5
 DA_DEVICE = Dispositivo_DA("GIOT")
 NUMERO_DECIMALI = 2
 
-THINGSBOARD_CONFIG = {
-    "ip": "127.0.0.1",
-    "porta": 1883,
-    "topic_telemetry": "v1/devices/me/telemetry",
-    "keepalive": 60,
-    "qos": 1
-}
+THINGSBOARD_CONFIG = ThingsboardConfig(
+    ip="127.0.0.1",
+    porta=1883,
+    topic_telemetry="v1/devices/me/telemetry",
+    keepalive=60,
+    qos=1
+)
 
 # definizione costanti per la gestione dei thread
 MAX_THREAD = 10 # numero thread massimo (quindi connessioni) che il dispositivo può supportare
