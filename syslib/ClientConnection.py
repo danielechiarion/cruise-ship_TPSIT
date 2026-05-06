@@ -26,10 +26,10 @@ class ClientConnection:
         self.somma_umidita = 0.0
         self.cont_rilevazioni = 0
         self.cont_invii = 0
-        
+
         self.thread: Thread
         self.thread_running: bool
-        
+
         self.create_thread()
 
 
@@ -59,7 +59,7 @@ class ClientConnection:
         posizione_dispositivo = json.loads(self.conn.recv(1024).decode())
         token_dispositivo = posizione_dispositivo.pop("access_token")
         self.first_send_data(token_dispositivo, posizione_dispositivo)
-        
+
         try:
             while self.thread_running:
                 # Riceve dati dal DC
@@ -69,10 +69,10 @@ class ClientConnection:
 
                 # conto rilevazioni
                 self.cont_rilevazioni += 1
-                
+
                 # Parsa il JSON ricevuto
                 payload = json.loads(data.decode())
-                
+
                 # Estrae temperatura e umidità dal payload
                 try:
                     invio_dc = Invio_DC.from_json(payload)
@@ -82,7 +82,7 @@ class ClientConnection:
                     # Fallback: estrazione manuale se Invio_DC.from_json non funziona
                     self.somma_temperatura += payload["osservazione"]["temperatura"]
                     self.somma_umidita += payload["osservazione"]["umidita"]
-                
+
                 # Stampa il dato ricevuto per debug
                 print(f"[DA] Ricevuto da {self.addr}: temp={invio_dc.telemetria.temperatura:.2f}, hum={invio_dc.telemetria.umidita:.2f}")
 
