@@ -1,9 +1,15 @@
 # remove changes to the database
-/iotp/iotdata.dbt 
+/iotp/iotdata.dbt
 /iotp/dbplatform.json
 
 # Thingsboard volume
 tb-volume/
+
+# Ignore compressed folder
+**/*.tar.gz
+**/*.zip
+**/*.tar
+**/*.7z
 
 # remove test folders
 test/
