@@ -105,16 +105,6 @@ def load_config():
         logger.error(f"Errore nel recupero dei parametri di configurazione del server: {e}")
         raise Exception(f"Errore nel recupero dei parametri di configurazione del server: {e}")
 
-
-def save_to_file(data_criptato:str):
-    """Salva il dato cifrato nel file iotdata.dbt"""
-    global DATA_PATH
-    file_path = Path(DATA_PATH)
-    file_path.parent.mkdir(parents=True, exist_ok=True) # crea anche la cartella se non esiste
-
-    with file_path.open("a") as file:
-        file.write(data_criptato + "\n")
-
 def aggregate_and_send(numero_invio:int, somma_temperatura:float, somma_umidita:float, dc:Dispositivo_DC):
     """Calcola medie e invia alla IoTPlatform ogni TEMPO_INVIO minuti"""
 
